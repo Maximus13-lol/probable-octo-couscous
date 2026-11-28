@@ -841,5 +841,25 @@
     "manual": false,
     "publish_at": "2026-11-28T05:05:00Z",
     "slot_date": "2026-11-28"
+  },
+  {
+    "date": "2026-11-28",
+    "run_id": "20261128_141657",
+    "video_id": "7f3obN5WCTE",
+    "url": "https://youtube.com/shorts/7f3obN5WCTE",
+    "title": "Дело №11: Самая жуткая призрачная станция метро в Индии #Shorts",
+    "topic": "Самая жуткая призрачная станция метро в Индии — Бегункодор",
+    "source": "youtube",
+    "privacy": "public",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 11,
+    "question": "Верите ли вы в реальное существование призраков на заброшенных станциях?",
+    "manual": false,
+    "publish_at": null,
+    "slot_date": "2026-11-28"
   }
 ]
