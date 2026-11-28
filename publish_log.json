@@ -861,5 +861,25 @@
     "manual": false,
     "publish_at": null,
     "slot_date": "2026-11-28"
+  },
+  {
+    "date": "2026-11-28",
+    "run_id": "20261128_185027",
+    "video_id": "zrFmeI8us6c",
+    "url": "https://youtube.com/shorts/zrFmeI8us6c",
+    "title": "Правда или миф: Тунгусский метеорит — инопланетный корабль? #Shorts",
+    "topic": "Тунгусский метеорит был инопланетным кораблем",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "Какая версия происхождения Тунгусского феномена кажется вам самой убедительной?",
+    "manual": false,
+    "publish_at": "2026-11-29T05:25:00Z",
+    "slot_date": "2026-11-29"
   }
 ]
