@@ -83,12 +83,17 @@ def overlays(story: dict) -> dict | None:
     return {"channel": channel_name(), "rubric": label}
 
 
-def case_number() -> int | None:
+def case_number(requested: int | None = None) -> int | None:
     """Номер «дела» для сериала «Папка №13»: последний выданный номер + 1 (нумерация с 1, с запуска сериала)."""
     if not on("series"):
         return None
     log = load_json(PUBLISH_LOG_FILE, default=[]) or []
-    return max((int(e["case"]) for e in log if e.get("case") and not e.get("deleted")), default=0) + 1
+    used = {int(e["case"]) for e in log if e.get("case") and not e.get("deleted")}
+    if requested is not None:
+        if requested in used:
+            raise ValueError(f"Дело №{requested} уже опубликовано")
+        return requested
+    return max(used, default=0) + 1
 
 
 _CHILD = re.compile(r"\b(реб[её]н|дет(и|ей|ям|ск)|девочк|мальчик|школьни|подрост|младен|малыш|child|girl|boy|kid|teen)", re.I)
