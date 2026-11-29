@@ -18,6 +18,10 @@ on:
         description: "Тема вручную (пусто = trend-scout)"
         type: string
         required: false
+      case_number:
+        description: "Свободный номер дела для вечернего выпуска (пусто = следующий автоматически)"
+        type: string
+        required: false
       scheduled:
         description: "Запуск по расписанию из внешнего будильника (проходит через страж)"
         type: boolean
@@ -175,6 +179,7 @@ jobs:
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
           ZIMAGE_FALLBACK: 'true'
           TOPIC: ${{ inputs.topic }}
+          CASE_NUMBER: ${{ inputs.case_number }}
           PILOT: ${{ inputs.pilot }}
           RUBRIC: ${{ inputs.rubric }}
           PRIVACY_OVERRIDE: ${{ inputs.pilot == true && 'unlisted' || '' }}
@@ -183,14 +188,15 @@ jobs:
           SLOT_DEADLINE: ${{ steps.guard.outputs.deadline }}
           PUBLISH_AT: ${{ steps.guard.outputs.publish_at }}
         run: |
-          ARGS=""
-          if [ "$PUBLISH" != "true" ]; then ARGS="$ARGS --no-upload"; fi
-          if [ "${{ inputs.test_ad }}" = "true" ]; then ARGS="$ARGS --test-ad"; fi
-          if [ "${{ inputs.allow_voice_fallback }}" = "true" ]; then ARGS="$ARGS --allow-voice-fallback"; fi
+          ARGS=()
+          if [ "$PUBLISH" != "true" ]; then ARGS+=(--no-upload); fi
+          if [ "${{ inputs.test_ad }}" = "true" ]; then ARGS+=(--test-ad); fi
+          if [ "${{ inputs.allow_voice_fallback }}" = "true" ]; then ARGS+=(--allow-voice-fallback); fi
+          if [ -n "$CASE_NUMBER" ]; then ARGS+=(--case-number="$CASE_NUMBER"); fi
           if [ -n "$TOPIC" ]; then
-            python -m src.main $ARGS --topic "$TOPIC"
+            python -m src.main "${ARGS[@]}" --topic "$TOPIC"
           else
-            python -m src.main $ARGS
+            python -m src.main "${ARGS[@]}"
           fi
 
       - name: Сохранить состояние (темы, логи публикаций и показов рекламы)

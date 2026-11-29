@@ -126,7 +126,7 @@ def run(args) -> int:
         else:
             choice, st, board, narr = make_script(args, run_dir, summary, done)
 
-        case_no = quality.case_number() if choice.get("format", "case") == "case" else None
+        case_no = quality.case_number(args.case_number) if choice.get("format", "case") == "case" else None
         if choice.get("format") == "this_day":
             st["title_prefix"] = choice.get("date_ru", "").capitalize()
             st["rubric"] = f"ЭТОТ ДЕНЬ · {choice.get('date_ru', '').upper()}"
@@ -252,10 +252,13 @@ def main(argv=None) -> int:
     p.add_argument("--test-ad", action="store_true", help="вставить тестовую рекламу (подразумевает --no-upload)")
     p.add_argument("--ad-campaign", help="принудительно использовать кампанию с этим id")
     p.add_argument("--allow-voice-fallback", action="store_true", help="разрешить запасной голос при публикации")
+    p.add_argument("--case-number", type=int, help="задать свободный номер дела")
     p.add_argument("--topic", help="задать тему вручную")
     p.add_argument("--mark-used", action="store_true", help="записать тему в used_topics.json даже при --no-upload")
     p.add_argument("-v", "--verbose", action="store_true")
     args = p.parse_args(argv)
+    if args.case_number is not None and args.case_number < 1:
+        p.error("--case-number должен быть положительным")
     if args.test_ad:
         args.no_upload = True
     setup_logging(10 if args.verbose else 20)
