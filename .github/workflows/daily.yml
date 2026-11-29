@@ -58,7 +58,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main   # свежий main на момент старта (а не на момент постановки в очередь) — с журналом прошлых запусков
+          ref: ${{ github.sha }}
+
+      - name: Получить актуальные журналы main
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          for file in publish_log.json used_topics.json ads/log.json trends_quota.json; do
+            git show "FETCH_HEAD:$file" > "$file"
+          done
 
       - uses: actions/setup-python@v6
         with:
