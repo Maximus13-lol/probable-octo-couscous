@@ -881,5 +881,25 @@
     "manual": false,
     "publish_at": "2026-11-29T05:25:00Z",
     "slot_date": "2026-11-29"
+  },
+  {
+    "date": "2026-11-29",
+    "run_id": "20261129_112802",
+    "video_id": "mfDbsviC48U",
+    "url": "https://youtube.com/shorts/mfDbsviC48U",
+    "title": "Дело №14: Секретные архивы ФБР про снежного человека #Shorts",
+    "topic": "Расследование ФБР и архивы США о снежном человеке",
+    "source": "news",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": 14,
+    "question": "Как думаете, почему ФБР засекретило результаты анализа?",
+    "manual": false,
+    "publish_at": "2026-11-29T15:00:00Z",
+    "slot_date": "2026-11-29"
   }
 ]
