@@ -901,5 +901,25 @@
     "manual": false,
     "publish_at": "2026-11-29T15:00:00Z",
     "slot_date": "2026-11-29"
+  },
+  {
+    "date": "2026-11-29",
+    "run_id": "20261129_175903",
+    "video_id": "p5cWS4JH0t4",
+    "url": "https://youtube.com/shorts/p5cWS4JH0t4",
+    "title": "Дело №15: Куда исчез гигантский самолет? #Shorts",
+    "topic": "Таинственное исчезновение пассажира рейса 370 или аналогичного задокументированного инцидента в авиации",
+    "source": "youtube",
+    "privacy": "public",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 15,
+    "question": "Какая из версий исчезновения лайнера кажется вам самой правдоподобной?",
+    "manual": true,
+    "publish_at": null,
+    "slot_date": "2026-11-29"
   }
 ]
