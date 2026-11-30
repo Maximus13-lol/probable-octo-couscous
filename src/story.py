@@ -240,6 +240,7 @@ def mark_topic_used(choice: dict, story: dict) -> None:
         "topic": choice["topic"],
         "topic_en": choice.get("topic_en", ""),
         "source_title": choice.get("source_title", ""),
+        "wiki_title": choice.get("wiki_title", ""),
         "title": story.get("title", ""),
         "summary": story.get("description", "") or story.get("hook", ""),
         "keywords": sorted(stems(story.get("story", ""))),

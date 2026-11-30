@@ -54,7 +54,7 @@ def current() -> str:
     if forced:
         return forced
     kind = config()["slots"].get(env("SLOT") or "", "case")
-    if kind == "morning":
+    if kind == "morning" or (not env("SLOT") and env("MORNING_MAKEUP") == "true"):
         rot = config()["morning_rotation"]
         return rot[today_msk().toordinal() % len(rot)]
     return kind
@@ -84,17 +84,25 @@ def _onthisday(day: dt.date) -> list[dict]:
 def this_day_topic(exclude: list[str] | None = None) -> dict:
     day = today_msk()
     date_ru = f"{day.day} {MONTHS[day.month - 1]}"
-    events = _onthisday(day)
     used = load_used_topics() + [{"topic": t} for t in (exclude or [])]
+    articles = {str(item.get("wiki_title") or "").casefold().replace("_", " ") for item in used} - {""}
+    events = [
+        e for e in _onthisday(day)
+        if not is_used(f"{e['year']}: {e['text']}", used)
+        and all(page.casefold().replace("_", " ") not in articles for page in e["pages"])
+    ][:80]
     if not events:
-        raise RuntimeError("нет событий «в этот день» — утренний ролик «Этот день» не собрать")
-    listing = "\n".join(f"{i}. {e['year']}: {e['text']} | статьи: {', '.join(e['pages'])}" for i, e in enumerate(events[:80]))
+        raise gemini.GeminiError("нет новых событий «в этот день»")
+    listing = "\n".join(f"{i}. {e['year']}: {e['text']} | статьи: {', '.join(e['pages'])}" for i, e in enumerate(events))
     used_list = "; ".join(u.get("topic", "") for u in used[-150:]) or "нет"
 
     def validate(obj):
-        if not isinstance(obj, dict) or not isinstance(obj.get("index"), int) or not 0 <= obj["index"] < len(events[:80]):
+        if not isinstance(obj, dict) or not isinstance(obj.get("index"), int) or not 0 <= obj["index"] < len(events):
             return "нужен index из списка"
-        if is_used(obj.get("topic", ""), used):
+        if not isinstance(obj.get("topic"), str) or not obj["topic"].strip():
+            return "нужно указать тему"
+        ev = events[obj["index"]]
+        if is_used(obj["topic"], used) or is_used(obj.get("topic_en") or ev["text"], used):
             return "эта тема уже была"
         return None
 
@@ -122,19 +130,35 @@ def myth_topic(exclude: list[str] | None = None) -> dict:
     def validate(obj):
         if not isinstance(obj, dict) or not obj.get("topic") or not obj.get("wiki_title"):
             return "нужны поля topic и wiki_title"
-        if is_used(obj["topic"], used):
+        if any(is_used(obj.get(field) or obj["topic"], used) for field in ("topic", "topic_en", "wiki_title")) or any(
+            str(item.get("wiki_title") or "").casefold() == obj["wiki_title"].casefold() for item in used
+        ):
             return "эта тема уже была"
         return None
 
-    obj = gemini.generate_json(f"""Канал «Папка №13» — реальные тайны и загадки. Рубрика «Правда или миф за 20 секунд».
+    prompt = f"""Канал «Папка №13» — реальные тайны и загадки. Рубрика «Правда или миф за 20 секунд».
 Предложи ОДНО популярное утверждение СТРОГО из тематики канала: исторические загадки, легенды, проклятия,
-таинственные места и находки, призраки, НЛО, тайные общества, загадочные артефакты (например: «в Бермудском
-треугольнике пропадает больше кораблей», «гробницу Тутанхамона охраняло проклятие», «викинги носили рогатые
-шлемы»). НЕ бери бытовые факты, животных, еду, здоровье, науку о повседневном. Нужен понятный проверенный ответ
+таинственные места и находки, призраки, НЛО, тайные общества, загадочные артефакты. НЕ бери бытовые факты, животных, еду, здоровье, науку о повседневном. Нужен понятный проверенный ответ
 и статья в Википедии. Без медицины, политики, религиозных споров и трагедий с жертвами. Уже были (нельзя повторять): {used_list}
 Верни JSON: {{"topic": "<утверждение по-русски>", "topic_en": "<in English>", "wiki_title": "<точное название
-английской статьи Википедии>", "verdict": "миф|правда|наполовину", "hook": "<«Правда ли, что …?» до 12 слов>"}}""",
-                               temperature=0.9, validate=validate)
+английской статьи Википедии>", "verdict": "миф|правда|наполовину", "hook": "<«Правда ли, что …?» до 12 слов>"}}"""
+    try:
+        obj = gemini.generate_json(prompt, temperature=0.9, validate=validate)
+    except gemini.GeminiError:
+        reserve = [
+            {"topic": "Моаи на острове Пасхи представляют собой только головы",
+             "topic_en": "Easter Island statues are only heads", "wiki_title": "Moai", "verdict": "миф"},
+            {"topic": "На старинных морских картах буквально писали «здесь водятся драконы»",
+             "topic_en": "The phrase Here be dragons appeared on historical maps",
+             "wiki_title": "Here be dragons", "verdict": "наполовину"},
+            {"topic": "В Стоунхендже точно известно назначение каждой группы камней",
+             "topic_en": "The exact purpose of each group of stones at Stonehenge is known",
+             "wiki_title": "Stonehenge", "verdict": "миф"},
+        ]
+        obj = next((candidate for candidate in reserve if validate(candidate) is None), None)
+        if obj is None:
+            raise
+        log.info("Тема из редакционного резерва: %s", obj["topic"])
     return {"topic": obj["topic"], "topic_en": obj.get("topic_en", obj["topic"]), "hook": obj.get("hook", ""),
             "source": "myth", "source_title": obj["topic"], "wiki_title": obj["wiki_title"], "wiki_lang": "en",
             "verdict": obj.get("verdict", ""), "metrics": {}, "reason": "рубрика «Правда или миф»"}

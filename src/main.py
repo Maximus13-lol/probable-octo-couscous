@@ -19,7 +19,7 @@ import traceback
 from zoneinfo import ZoneInfo
 
 from . import ads, archive, qa, assemble, cover, cta, formats, human_voice, images, quality, narration, story, storyboard, trends, tts, uniqueness, upload
-from .gemini import available as gemini_ok
+from .gemini import GeminiError, available as gemini_ok
 from .utils import OUTPUT_DIR, load_json, log, retry_generation, save_json, setup_logging
 
 
@@ -33,16 +33,24 @@ def make_script(args, run_dir, summary, done):
     # trend-scout + story-writer с проверкой уникальности: если история вышла похожей на прошлую —
     # тема отклоняется и выбирается другая (до 3 раз)
     rejected: list[str] = []
+    fmt = formats.current()
     for attempt in range(1, 4):
         t = step(1, "trend-scout" + (f" (попытка {attempt})" if attempt > 1 else ""))
-        fmt = formats.current()
         spec = formats.spec(fmt)
         if spec and not args.topic:  # утренняя рубрика: своя тема, длина и раскадровка
+            try:
+                choice = formats.topic(fmt, rejected)
+            except GeminiError:
+                if fmt != "this_day":
+                    raise
+                log.warning("Нет новой темы для даты. Пробую рубрику «Правда или миф»")
+                fmt = "myth20"
+                spec = formats.spec(fmt)
+                choice = formats.topic(fmt, rejected)
             story.MIN_WORDS, story.MAX_WORDS = spec["words"]
             story.RELAXED_MIN_WORDS, story.RELAXED_MAX_WORDS = spec["relaxed"]
             story.SECONDS = spec["seconds"]
             storyboard.MIN_SCENES, storyboard.MAX_SCENES = spec["scenes"]
-            choice = formats.topic(fmt, rejected)
             choice["format_spec"] = spec
             log.info("Утренняя рубрика «%s»: %s", spec["label"], choice["topic"])
         else:
@@ -56,7 +64,7 @@ def make_script(args, run_dir, summary, done):
         bad = None if args.topic else quality.unsafe_topic(f"{choice['topic']} {st.get('title', '')} {st['story']}")
         if bad:
             log.warning("Тема «%s» отклонена фильтром безопасности: %s", choice["topic"], bad)
-            rejected.append(choice["topic"])
+            rejected.extend(dict.fromkeys(choice[k] for k in ("topic", "topic_en", "source_title", "wiki_title") if choice.get(k)))
             continue
         sim = uniqueness.similar_story(st["story"], trends.load_used_topics())
         if not sim or args.topic or not gemini_ok():
@@ -64,7 +72,7 @@ def make_script(args, run_dir, summary, done):
         past, score = sim
         log.warning("История похожа на прошлую «%s» (сходство %.2f) — выбираю другую тему",
                     past.get("title") or past.get("topic"), score)
-        rejected.append(choice["topic"])
+        rejected.extend(dict.fromkeys(choice[k] for k in ("topic", "topic_en", "source_title", "wiki_title") if choice.get(k)))
     else:
         raise RuntimeError("Не удалось получить непохожую историю за 3 попытки")
     summary["uniqueness"] = {"rejected_in_run": rejected}
