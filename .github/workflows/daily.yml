@@ -18,6 +18,10 @@ on:
         description: "Тема вручную (пусто = trend-scout)"
         type: string
         required: false
+      morning_makeup:
+        description: "Собрать утреннюю рубрику вручную с публикацией после сборки"
+        type: boolean
+        default: false
       scheduled:
         description: "Запуск по расписанию из внешнего будильника (проходит через страж)"
         type: boolean
@@ -175,6 +179,7 @@ jobs:
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
           ZIMAGE_FALLBACK: 'true'
           TOPIC: ${{ inputs.topic }}
+          MORNING_MAKEUP: ${{ inputs.morning_makeup }}
           PILOT: ${{ inputs.pilot }}
           RUBRIC: ${{ inputs.rubric }}
           PRIVACY_OVERRIDE: ${{ inputs.pilot == true && 'unlisted' || '' }}
