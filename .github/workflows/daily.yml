@@ -22,6 +22,11 @@ on:
         description: "Собрать утреннюю рубрику вручную с публикацией после сборки"
         type: boolean
         default: false
+      planned_case:
+        description: "Номер дела для одного из трёх отложенных выпусков 1 декабря"
+        type: choice
+        options: ['', '17', '18', '19']
+        default: ''
       scheduled:
         description: "Запуск по расписанию из внешнего будильника (проходит через страж)"
         type: boolean
@@ -44,7 +49,7 @@ permissions:
   issues: write     # режим «живой голос»: уведомление о новом сценарии для начитки
 
 concurrency:
-  group: daily-short
+  group: ${{ inputs.planned_case != '' && format('daily-short-december-1-{0}', inputs.planned_case) || 'daily-short' }}
   cancel-in-progress: false
 
 jobs:
@@ -58,7 +63,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main   # свежий main на момент старта (а не на момент постановки в очередь) — с журналом прошлых запусков
+          ref: ${{ github.sha }}
+
+      - name: Обновить журнал публикаций
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          for file in publish_log.json used_topics.json ads/log.json trends_quota.json; do
+            git show "FETCH_HEAD:$file" > "$file"
+          done
 
       - uses: actions/setup-python@v6
         with:
@@ -69,7 +81,35 @@ jobs:
         id: guard
         run: python -m src.schedule_guard
 
+      - name: Проверить дату и номер отложенного выпуска
+        if: inputs.planned_case != '' && steps.guard.outputs.run == 'true'
+        id: planned
+        env:
+          CASE_NUMBER: ${{ inputs.planned_case }}
+        run: |
+          python - <<'PYPLAN'
+          import datetime as dt
+          import json
+          import os
+          from pathlib import Path
+
+          case_no = int(os.environ["CASE_NUMBER"])
+          hours = {17: 15, 18: 16, 19: 17}
+          publish_at = dt.datetime(2026, 12, 1, hours[case_no], 25, tzinfo=dt.timezone.utc)
+          if publish_at <= dt.datetime.now(dt.timezone.utc):
+              raise SystemExit("Время отложенного выпуска уже прошло")
+          entries = json.loads(Path("publish_log.json").read_text())
+          if any(str(e.get("case")) == str(case_no) and not e.get("deleted") for e in entries):
+              raise SystemExit(f"Дело №{case_no} уже загружено")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as out:
+              print(f"publish_at={publish_at.isoformat()}", file=out)
+              print("slot_date=2026-12-01", file=out)
+              if case_no == 17:
+                  print("slot=18:00-19:30", file=out)
+          PYPLAN
+
       - name: Комментарий с вопросом под вышедшими роликами
+        if: inputs.planned_case == ''
         continue-on-error: true
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -183,10 +223,11 @@ jobs:
           PILOT: ${{ inputs.pilot }}
           RUBRIC: ${{ inputs.rubric }}
           PRIVACY_OVERRIDE: ${{ inputs.pilot == true && 'unlisted' || '' }}
-          SLOT: ${{ steps.guard.outputs.slot }}
-          SLOT_DATE: ${{ steps.guard.outputs.slot_date }}
-          SLOT_DEADLINE: ${{ steps.guard.outputs.deadline }}
-          PUBLISH_AT: ${{ steps.guard.outputs.publish_at }}
+          SLOT: ${{ steps.planned.outputs.slot || steps.guard.outputs.slot }}
+          SLOT_DATE: ${{ steps.planned.outputs.slot_date || steps.guard.outputs.slot_date }}
+          SLOT_DEADLINE: ${{ steps.planned.outputs.publish_at || steps.guard.outputs.deadline }}
+          PUBLISH_AT: ${{ steps.planned.outputs.publish_at || steps.guard.outputs.publish_at }}
+          PLANNED_CASE: ${{ inputs.planned_case }}
         run: |
           ARGS=""
           if [ "$PUBLISH" != "true" ]; then ARGS="$ARGS --no-upload"; fi

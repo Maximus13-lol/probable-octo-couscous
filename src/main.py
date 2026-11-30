@@ -134,7 +134,10 @@ def run(args) -> int:
         else:
             choice, st, board, narr = make_script(args, run_dir, summary, done)
 
+        planned_case = os.environ.get("PLANNED_CASE")
         case_no = quality.case_number() if choice.get("format", "case") == "case" else None
+        if planned_case and case_no is not None:
+            case_no = int(planned_case)
         if choice.get("format") == "this_day":
             st["title_prefix"] = choice.get("date_ru", "").capitalize()
             st["rubric"] = f"ЭТОТ ДЕНЬ · {choice.get('date_ru', '').upper()}"
@@ -226,7 +229,7 @@ def run(args) -> int:
                 "cta_voice": (cta_audio or {}).get("source"),
                 "thumbnail": summary.get("thumbnail"), "rubric": st.get("rubric"), "case": st.get("case"),
                 "question": st.get("question") or None,
-                "manual": os.environ.get("GUARD_SCHEDULED", "").lower() != "true", "publish_at": res.get("publish_at"),
+                "manual": not os.environ.get("SLOT"), "publish_at": res.get("publish_at"),
                 "slot_date": os.environ.get("SLOT_DATE") or dt.datetime.now(ZoneInfo("Europe/Moscow")).date().isoformat(),
             })
             if cover_path:
