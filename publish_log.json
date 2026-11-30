@@ -941,5 +941,25 @@
     "manual": true,
     "publish_at": null,
     "slot_date": "2026-11-30"
+  },
+  {
+    "date": "2026-11-30",
+    "run_id": "20261130_122430",
+    "video_id": "j8zhQEj8kdU",
+    "url": "https://youtube.com/shorts/j8zhQEj8kdU",
+    "title": "Дело №16: Куда исчезли собаки? #Shorts",
+    "topic": "Тайна питомника псов-призраков: 30 пропавших собак",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 16,
+    "question": "Как думаете, почему питомец решил сбежать?",
+    "manual": false,
+    "publish_at": "2026-11-30T15:25:00Z",
+    "slot_date": "2026-11-30"
   }
 ]
