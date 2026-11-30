@@ -921,5 +921,25 @@
     "manual": true,
     "publish_at": null,
     "slot_date": "2026-11-29"
+  },
+  {
+    "date": "2026-11-30",
+    "run_id": "20261130_090724",
+    "video_id": "ppUqKggAy0k",
+    "url": "https://youtube.com/shorts/ppUqKggAy0k",
+    "title": "30 ноября: Тайна гибели Хрустального дворца #Shorts",
+    "topic": "Таинственное уничтожение лондонского Хрустального дворца в огне 1936 года",
+    "source": "onthisday",
+    "privacy": "public",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 30 НОЯБРЯ",
+    "case": null,
+    "question": "Как вы думаете, можно ли было спасти дворец в тех условиях?",
+    "manual": true,
+    "publish_at": null,
+    "slot_date": "2026-11-30"
   }
 ]
