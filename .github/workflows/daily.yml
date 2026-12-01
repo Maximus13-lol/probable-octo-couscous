@@ -23,9 +23,17 @@ on:
         type: boolean
         default: false
       planned_case:
-        description: "Номер дела для одного из трёх отложенных выпусков 1 декабря"
+        description: "Номер дела"
+        type: string
+        required: false
+      planned_date:
+        description: "Дата выхода по Москве (ГГГГ-ММ-ДД)"
+        type: string
+        required: false
+      planned_slot:
+        description: "Порядок вечернего выпуска"
         type: choice
-        options: ['', '17', '18', '19']
+        options: ['', '1', '2', '3']
         default: ''
       scheduled:
         description: "Запуск по расписанию из внешнего будильника (проходит через страж)"
@@ -49,7 +57,7 @@ permissions:
   issues: write     # режим «живой голос»: уведомление о новом сценарии для начитки
 
 concurrency:
-  group: ${{ inputs.planned_case != '' && format('daily-short-december-1-{0}', inputs.planned_case) || 'daily-short' }}
+  group: ${{ inputs.planned_case != '' && format('daily-short-nightly-{0}-{1}', inputs.planned_date, inputs.planned_slot) || 'daily-short' }}
   cancel-in-progress: false
 
 jobs:
@@ -86,25 +94,36 @@ jobs:
         id: planned
         env:
           CASE_NUMBER: ${{ inputs.planned_case }}
+          PLANNED_DATE: ${{ inputs.planned_date }}
+          PLANNED_SLOT: ${{ inputs.planned_slot }}
         run: |
           python - <<'PYPLAN'
           import datetime as dt
           import json
           import os
           from pathlib import Path
+          from zoneinfo import ZoneInfo
 
           case_no = int(os.environ["CASE_NUMBER"])
-          hours = {17: 15, 18: 16, 19: 17}
-          publish_at = dt.datetime(2026, 12, 1, hours[case_no], 25, tzinfo=dt.timezone.utc)
+          slot = int(os.environ["PLANNED_SLOT"])
+          day = dt.date.fromisoformat(os.environ["PLANNED_DATE"])
+          moscow = ZoneInfo("Europe/Moscow")
+          if case_no < 1 or day != dt.datetime.now(moscow).date():
+              raise SystemExit("Нужны положительный номер дела и сегодняшняя дата по Москве")
+          publish_at = dt.datetime.combine(day, dt.time(17 + slot, 25), moscow).astimezone(dt.timezone.utc)
           if publish_at <= dt.datetime.now(dt.timezone.utc):
               raise SystemExit("Время отложенного выпуска уже прошло")
           entries = json.loads(Path("publish_log.json").read_text())
           if any(str(e.get("case")) == str(case_no) and not e.get("deleted") for e in entries):
               raise SystemExit(f"Дело №{case_no} уже загружено")
+          for entry in entries:
+              timestamp = entry.get("publish_at")
+              if timestamp and not entry.get("deleted") and dt.datetime.fromisoformat(timestamp) == publish_at:
+                  raise SystemExit("На это время уже загружен ролик")
           with Path(os.environ["GITHUB_OUTPUT"]).open("a") as out:
               print(f"publish_at={publish_at.isoformat()}", file=out)
-              print("slot_date=2026-12-01", file=out)
-              if case_no == 17:
+              print(f"slot_date={day.isoformat()}", file=out)
+              if slot == 1:
                   print("slot=18:00-19:30", file=out)
           PYPLAN
 
