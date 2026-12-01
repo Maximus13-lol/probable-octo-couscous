@@ -1041,5 +1041,25 @@
     "manual": true,
     "publish_at": null,
     "slot_date": "2026-12-01"
+  },
+  {
+    "date": "2026-12-01",
+    "run_id": "20261201_231404",
+    "video_id": "Qkg5u6apmps",
+    "url": "https://youtube.com/shorts/Qkg5u6apmps",
+    "title": "Дело №21: Тайна подземного города Деринкую #Shorts",
+    "topic": "Зачем под землёй построили многоуровневый город Деринкую в Каппадокии",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 21,
+    "question": "Смогли бы вы провести хотя бы неделю в таком подземном городе?",
+    "manual": true,
+    "publish_at": "2026-12-02T16:25:00Z",
+    "slot_date": "2026-12-02"
   }
 ]
