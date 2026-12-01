@@ -1021,5 +1021,25 @@
     "manual": false,
     "publish_at": "2026-12-01T15:25:00Z",
     "slot_date": "2026-12-01"
+  },
+  {
+    "date": "2026-12-01",
+    "run_id": "20261201_082527",
+    "video_id": "2-j0NU8VfVU",
+    "url": "https://youtube.com/shorts/2-j0NU8VfVU",
+    "title": "Правда или миф: Тайна денежной шахты Ок-Айленд #Shorts",
+    "topic": "Маяки на острове Ок-Айленд скрывают огромные пиратские сокровища в загадочной денежной шахте",
+    "source": "myth",
+    "privacy": "public",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "Как думаете, есть ли вообще золото на этом острове?",
+    "manual": true,
+    "publish_at": null,
+    "slot_date": "2026-12-01"
   }
 ]
