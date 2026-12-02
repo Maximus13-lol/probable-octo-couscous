@@ -1081,5 +1081,25 @@
     "manual": true,
     "publish_at": "2026-12-02T17:25:00Z",
     "slot_date": "2026-12-02"
+  },
+  {
+    "date": "2026-12-02",
+    "run_id": "20261201_231312",
+    "video_id": "nmL3ETmJpBc",
+    "url": "https://youtube.com/shorts/nmL3ETmJpBc",
+    "title": "Дело №20: Тайна Тихоокеанской Венеции #Shorts",
+    "topic": "Как древний город Нан-Мадол построили на искусственных островах в Тихом океане",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 20,
+    "question": "Как древние люди смогли доставить тяжелые каменные глыбы на воду без специальной техники?",
+    "manual": false,
+    "publish_at": "2026-12-02T15:25:00Z",
+    "slot_date": "2026-12-02"
   }
 ]
