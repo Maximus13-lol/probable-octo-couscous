@@ -1121,5 +1121,25 @@
     "manual": false,
     "publish_at": "2026-12-03T15:25:00Z",
     "slot_date": "2026-12-03"
+  },
+  {
+    "date": "2026-12-03",
+    "run_id": "20261202_235533",
+    "video_id": "Icp5feKS94Y",
+    "url": "https://youtube.com/shorts/Icp5feKS94Y",
+    "title": "Дело №24: Зачем построили Гёбекли-Тепе? #Shorts",
+    "topic": "Зачем на Гёбекли-Тепе установили гигантские каменные столбы с изображениями животных",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 24,
+    "question": "Как первобытные люди смогли построить такой огромный комплекс без железа и колеса?",
+    "manual": true,
+    "publish_at": "2026-12-03T16:25:00Z",
+    "slot_date": "2026-12-03"
   }
 ]
