@@ -1101,5 +1101,25 @@
     "manual": false,
     "publish_at": "2026-12-02T15:25:00Z",
     "slot_date": "2026-12-02"
+  },
+  {
+    "date": "2026-12-03",
+    "run_id": "20261202_235559",
+    "video_id": "OGMqrEaRFD8",
+    "url": "https://youtube.com/shorts/OGMqrEaRFD8",
+    "title": "Дело №23: Древнейший компьютер со дна моря #Shorts",
+    "topic": "Как Антикитерский механизм предсказывал затмения с помощью шестерён",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 23,
+    "question": "Как античные мастера смогли рассчитать и выточить такие мелкие шестерни без точных приборов?",
+    "manual": false,
+    "publish_at": "2026-12-03T15:25:00Z",
+    "slot_date": "2026-12-03"
   }
 ]
