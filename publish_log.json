@@ -1141,5 +1141,25 @@
     "manual": true,
     "publish_at": "2026-12-03T16:25:00Z",
     "slot_date": "2026-12-03"
+  },
+  {
+    "date": "2026-12-03",
+    "run_id": "20261202_235553",
+    "video_id": "Ga15vY7gETA",
+    "url": "https://youtube.com/shorts/Ga15vY7gETA",
+    "title": "Дело №25: Зачем драконову дереву зонт? #Shorts",
+    "topic": "Почему драконовы деревья на острове Сокотра имеют крону в форме зонта",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 25,
+    "question": "Какое самое необычное растение видели вы?",
+    "manual": true,
+    "publish_at": "2026-12-03T17:25:00Z",
+    "slot_date": "2026-12-03"
   }
 ]
