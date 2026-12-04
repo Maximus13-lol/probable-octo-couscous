@@ -1181,5 +1181,25 @@
     "manual": false,
     "publish_at": "2026-12-04T15:25:00Z",
     "slot_date": "2026-12-04"
+  },
+  {
+    "date": "2026-12-04",
+    "run_id": "20261203_231820",
+    "video_id": "GbXWPzQr0YA",
+    "url": "https://youtube.com/shorts/GbXWPzQr0YA",
+    "title": "Дело №27: Тайна подземного храма на Мальте #Shorts",
+    "topic": "Как на Мальте вырубили подземное святилище Хал-Сафлиени",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 27,
+    "question": "Как вы думаете, для каких ритуалов древние люди использовали этот подземный лабиринт?",
+    "manual": true,
+    "publish_at": "2026-12-04T16:25:00Z",
+    "slot_date": "2026-12-04"
   }
 ]
