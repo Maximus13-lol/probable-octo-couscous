@@ -1201,5 +1201,25 @@
     "manual": true,
     "publish_at": "2026-12-04T16:25:00Z",
     "slot_date": "2026-12-04"
+  },
+  {
+    "date": "2026-12-04",
+    "run_id": "20261203_231737",
+    "video_id": "0Fa-doJWCec",
+    "url": "https://youtube.com/shorts/0Fa-doJWCec",
+    "title": "Дело №28: Гигантское зеркало Уюни #Shorts",
+    "topic": "Почему солончак Уюни после дождя превращается в гигантское зеркало",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 28,
+    "question": "Хотели бы вы побывать на солончаке Уюни?",
+    "manual": true,
+    "publish_at": "2026-12-04T17:25:00Z",
+    "slot_date": "2026-12-04"
   }
 ]
