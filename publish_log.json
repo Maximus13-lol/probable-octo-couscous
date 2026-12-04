@@ -1161,5 +1161,25 @@
     "manual": true,
     "publish_at": "2026-12-03T17:25:00Z",
     "slot_date": "2026-12-03"
+  },
+  {
+    "date": "2026-12-04",
+    "run_id": "20261203_231816",
+    "video_id": "02VVOCvJTBs",
+    "url": "https://youtube.com/shorts/02VVOCvJTBs",
+    "title": "Дело №26: Ступени под водой у Йонагуни #Shorts",
+    "topic": "Почему подводные скалы у острова Йонагуни похожи на каменные лестницы",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 26,
+    "question": "Как вы думаете, природа или древние люди создали эти подводные террасы?",
+    "manual": false,
+    "publish_at": "2026-12-04T15:25:00Z",
+    "slot_date": "2026-12-04"
   }
 ]
