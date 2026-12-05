@@ -1281,5 +1281,25 @@
     "manual": false,
     "publish_at": "2026-12-05T15:25:00Z",
     "slot_date": "2026-12-05"
+  },
+  {
+    "date": "2026-12-05",
+    "run_id": "20261205_191443",
+    "video_id": "wpbmvxYM5A8",
+    "url": "https://youtube.com/shorts/wpbmvxYM5A8",
+    "title": "6 декабря: Загадка бюста Нефертити #Shorts",
+    "topic": "Загадка бюста Нефертити: почему у царицы нет левого глаза",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 6 ДЕКАБРЯ",
+    "case": null,
+    "question": "Как вы думаете, была ли это ошибка мастера или намеренный замысел?",
+    "manual": false,
+    "publish_at": "2026-12-06T05:10:00Z",
+    "slot_date": "2026-12-06"
   }
 ]
