@@ -1221,5 +1221,25 @@
     "manual": true,
     "publish_at": "2026-12-04T17:25:00Z",
     "slot_date": "2026-12-04"
+  },
+  {
+    "date": "2026-12-05",
+    "run_id": "20261204_234003",
+    "video_id": "YVr5JMESqUs",
+    "url": "https://youtube.com/shorts/YVr5JMESqUs",
+    "title": "Дело №30: Тайна белых террас Памуккале #Shorts",
+    "topic": "Как вода образовала белые террасы Памуккале",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 30,
+    "question": "Хотели бы вы искупаться в этих белоснежных минеральных бассейнах?",
+    "manual": true,
+    "publish_at": "2026-12-05T16:25:00Z",
+    "slot_date": "2026-12-05"
   }
 ]
