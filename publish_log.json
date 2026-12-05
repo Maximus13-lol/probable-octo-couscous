@@ -1261,5 +1261,25 @@
     "manual": true,
     "publish_at": "2026-12-05T17:25:00Z",
     "slot_date": "2026-12-05"
+  },
+  {
+    "date": "2026-12-05",
+    "run_id": "20261204_234325",
+    "video_id": "f7soOVjAxrI",
+    "url": "https://youtube.com/shorts/f7soOVjAxrI",
+    "title": "Дело №29: Тайна Саксайуамана: как подогнали камни без раствора #Shorts",
+    "topic": "Как строители Саксайуамана подогнали огромные камни без раствора",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 29,
+    "question": "Какая версия кажется вам наиболее правдоподобной?",
+    "manual": false,
+    "publish_at": "2026-12-05T15:25:00Z",
+    "slot_date": "2026-12-05"
   }
 ]
