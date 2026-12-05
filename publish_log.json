@@ -1241,5 +1241,25 @@
     "manual": true,
     "publish_at": "2026-12-05T16:25:00Z",
     "slot_date": "2026-12-05"
+  },
+  {
+    "date": "2026-12-05",
+    "run_id": "20261204_233847",
+    "video_id": "JTebW17V0pk",
+    "url": "https://youtube.com/shorts/JTebW17V0pk",
+    "title": "Дело №31: Тайна Сигирии: зачем дворец построили на скале? #Shorts",
+    "topic": "Зачем на вершине скалы Сигирия построили дворец и как туда подавали воду",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 31,
+    "question": "Какая версия кажется вам ближе к истине: неприступная крепость или обитель монахов?",
+    "manual": true,
+    "publish_at": "2026-12-05T17:25:00Z",
+    "slot_date": "2026-12-05"
   }
 ]
