@@ -1301,5 +1301,25 @@
     "manual": false,
     "publish_at": "2026-12-06T05:10:00Z",
     "slot_date": "2026-12-06"
+  },
+  {
+    "date": "2026-12-06",
+    "run_id": "20261205_233246",
+    "video_id": "nITkaS0KGBk",
+    "url": "https://youtube.com/shorts/nITkaS0KGBk",
+    "title": "Дело №32: Секрет идеальных каменных колонн Ирландии #Shorts",
+    "topic": "Как из лавы образовались шестигранные колонны Мостовой гигантов в Северной Ирландии",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 32,
+    "question": "Как вы думаете, какая еще загадка природы скрывается на дне океана?",
+    "manual": false,
+    "publish_at": "2026-12-06T15:25:00Z",
+    "slot_date": "2026-12-06"
   }
 ]
