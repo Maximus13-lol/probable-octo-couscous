@@ -1361,5 +1361,25 @@
     "manual": true,
     "publish_at": "2026-12-06T17:25:00Z",
     "slot_date": "2026-12-06"
+  },
+  {
+    "date": "2026-12-06",
+    "run_id": "20261206_191211",
+    "video_id": "KoHrk_Bkffw",
+    "url": "https://youtube.com/shorts/KoHrk_Bkffw",
+    "title": "Правда или миф: Что скрывают статуи острова Пасхи? #Shorts",
+    "topic": "Моаи на острове Пасхи представляют собой только головы",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "Как вы думаете, зачем древние мастера прятали тела статуй под землёй?",
+    "manual": false,
+    "publish_at": "2026-12-07T06:00:00Z",
+    "slot_date": "2026-12-07"
   }
 ]
