@@ -1321,5 +1321,25 @@
     "manual": false,
     "publish_at": "2026-12-06T15:25:00Z",
     "slot_date": "2026-12-06"
+  },
+  {
+    "date": "2026-12-06",
+    "run_id": "20261205_233229",
+    "video_id": "posTtP0TQ8c",
+    "url": "https://youtube.com/shorts/posTtP0TQ8c",
+    "title": "Дело №33: Как вырубили церкви Лалибэлы? #Shorts",
+    "topic": "Как церкви Лалибэлы вырезали в скале сверху вниз",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "_ssl.c:1001: The handshake operation timed out",
+    "rubric": "ТАЙНА",
+    "case": 33,
+    "question": "Как вы думаете, сколько людей работало над созданием этих храмов?",
+    "manual": true,
+    "publish_at": "2026-12-06T16:25:00Z",
+    "slot_date": "2026-12-06"
   }
 ]
