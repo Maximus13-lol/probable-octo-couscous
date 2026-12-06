@@ -1341,5 +1341,25 @@
     "manual": true,
     "publish_at": "2026-12-06T16:25:00Z",
     "slot_date": "2026-12-06"
+  },
+  {
+    "date": "2026-12-06",
+    "run_id": "20261205_233318",
+    "video_id": "5f51t_AxFhc",
+    "url": "https://youtube.com/shorts/5f51t_AxFhc",
+    "title": "Дело №34: Загадка Шоколадных холмов на Бохоле #Shorts",
+    "topic": "Почему Шоколадные холмы на филиппинском острове Бохоль меняют цвет в сухой сезон",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 34,
+    "question": "Как вы думаете, сколько именно холмов насчитывается на острове Бохоль?",
+    "manual": true,
+    "publish_at": "2026-12-06T17:25:00Z",
+    "slot_date": "2026-12-06"
   }
 ]
