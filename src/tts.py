@@ -637,7 +637,7 @@ def qwen_cta(run_dir: Path) -> dict | None:
 # ------------------------------------------------------------------ шаг конвейера
 def providers() -> list[str]:
     pref = voice_config().get("provider", "vosk")
-    order = {"vosk": ["vosk", "gemini", "azure"], "gemini": ["gemini", "vosk", "azure"],
+    order = {"vosk": ["vosk", "qwen", "gemini", "azure"], "gemini": ["gemini", "vosk", "azure"],
              "azure": ["azure", "vosk", "gemini"], "qwen": ["qwen", "vosk", "gemini", "azure"]
              }.get(pref, ["vosk", "azure", "gemini"])
     ok = {"azure": azure_available(), "gemini": gemini_available(), "vosk": vosk_available(),
@@ -648,7 +648,8 @@ def providers() -> list[str]:
 
 
 def synthesize(narr: list[dict], run_dir: Path, allow_silent: bool = False, *,
-               author_only: bool = False, allow_voice_fallback: bool = False, vosk_only: bool = False) -> list[dict]:
+               author_only: bool = False, allow_voice_fallback: bool = False, vosk_only: bool = False,
+               local_first: bool = False) -> list[dict]:
     adir = run_dir / "audio"
     adir.mkdir(parents=True, exist_ok=True)
     if vosk_only:
@@ -663,7 +664,7 @@ def synthesize(narr: list[dict], run_dir: Path, allow_silent: bool = False, *,
         if allow_voice_fallback:
             provs.extend(p for p in providers() if p != "qwen")
     else:
-        provs = providers()
+        provs = (["vosk", "qwen"] if qwen_available() else ["vosk"]) if local_first else providers()
     if not provs:
         if not allow_silent:
             raise TtsFatal("Нет ключей озвучки: задайте GEMINI_API_KEY (Gemini TTS) или AZURE_SPEECH_KEY/REGION")
@@ -676,7 +677,7 @@ def synthesize(narr: list[dict], run_dir: Path, allow_silent: bool = False, *,
         try:
             log.info("Озвучка: %s", prov)
             fn = {"gemini": _synth_gemini, "azure": _synth_azure, "vosk": _synth_vosk, "qwen": _synth_qwen}[prov]
-            result = fn(narr, adir, checkpoint=True) if author_only and prov == "qwen" else fn(narr, adir)
+            result = fn(narr, adir, checkpoint=True) if prov == "qwen" else fn(narr, adir)
             save_json(run_dir / "tts.json", result)
             return result
         except Exception as exc:  # noqa: BLE001
