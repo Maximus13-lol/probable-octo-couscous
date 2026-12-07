@@ -31,9 +31,9 @@ on:
         type: string
         required: false
       planned_slot:
-        description: "Порядок вечернего выпуска"
+        description: "Утренний выпуск или вечернее дело"
         type: choice
-        options: ['', '1', '2', '3']
+        options: ['', 'morning', '1']
         default: ''
       scheduled:
         description: "Запуск по расписанию из внешнего будильника (проходит через страж)"
@@ -57,7 +57,7 @@ permissions:
   issues: write     # режим «живой голос»: уведомление о новом сценарии для начитки
 
 concurrency:
-  group: ${{ inputs.planned_case != '' && format('daily-short-nightly-{0}-{1}', inputs.planned_date, inputs.planned_slot) || 'daily-short' }}
+  group: ${{ inputs.planned_slot != '' && format('daily-short-nightly-{0}-{1}', inputs.planned_date, inputs.planned_slot) || 'daily-short' }}
   cancel-in-progress: false
 
 jobs:
@@ -90,7 +90,7 @@ jobs:
         run: python -m src.schedule_guard
 
       - name: Проверить дату и номер отложенного выпуска
-        if: inputs.planned_case != '' && steps.guard.outputs.run == 'true'
+        if: inputs.planned_slot != '' && steps.guard.outputs.run == 'true'
         id: planned
         env:
           CASE_NUMBER: ${{ inputs.planned_case }}
@@ -104,31 +104,41 @@ jobs:
           from pathlib import Path
           from zoneinfo import ZoneInfo
 
-          case_no = int(os.environ["CASE_NUMBER"])
-          slot = int(os.environ["PLANNED_SLOT"])
+          from src.schedule_guard import slot_dt
+
+          planned_slot = os.environ["PLANNED_SLOT"]
+          morning = planned_slot == "morning"
+          case_no = int(os.environ["CASE_NUMBER"] or 0)
           day = dt.date.fromisoformat(os.environ["PLANNED_DATE"])
           moscow = ZoneInfo("Europe/Moscow")
-          if case_no < 1 or day != dt.datetime.now(moscow).date():
-              raise SystemExit("Нужны положительный номер дела и сегодняшняя дата по Москве")
-          publish_at = dt.datetime.combine(day, dt.time(17 + slot, 25), moscow).astimezone(dt.timezone.utc)
+          slot = "08:00-09:30" if morning else "18:00-19:30"
+          if day != dt.datetime.now(moscow).date() or (not morning and case_no < 1):
+              raise SystemExit("Нужны сегодняшняя дата по Москве и свободный номер вечернего дела")
+          if morning and case_no:
+              raise SystemExit("Утренней рубрике не нужен номер дела")
+          local_time = slot_dt(day, slot, moscow) if morning else dt.datetime.combine(day, dt.time(18, 25), moscow)
+          publish_at = local_time.astimezone(dt.timezone.utc)
           if publish_at <= dt.datetime.now(dt.timezone.utc):
               raise SystemExit("Время отложенного выпуска уже прошло")
           entries = json.loads(Path("publish_log.json").read_text())
-          if any(str(e.get("case")) == str(case_no) and not e.get("deleted") for e in entries):
-              raise SystemExit(f"Дело №{case_no} уже загружено")
           for entry in entries:
+              if entry.get("deleted"):
+                  continue
+              if not morning and str(entry.get("case")) == str(case_no):
+                  raise SystemExit(f"Дело №{case_no} уже загружено")
+              if entry.get("slot_date") == day.isoformat() and entry.get("slot") == slot:
+                  raise SystemExit("В этом слоте уже есть ролик")
               timestamp = entry.get("publish_at")
-              if timestamp and not entry.get("deleted") and dt.datetime.fromisoformat(timestamp) == publish_at:
+              if timestamp and dt.datetime.fromisoformat(timestamp) == publish_at:
                   raise SystemExit("На это время уже загружен ролик")
           with Path(os.environ["GITHUB_OUTPUT"]).open("a") as out:
               print(f"publish_at={publish_at.isoformat()}", file=out)
               print(f"slot_date={day.isoformat()}", file=out)
-              if slot == 1:
-                  print("slot=18:00-19:30", file=out)
+              print(f"slot={slot}", file=out)
           PYPLAN
 
       - name: Комментарий с вопросом под вышедшими роликами
-        if: inputs.planned_case == ''
+        if: inputs.planned_slot == ''
         continue-on-error: true
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
