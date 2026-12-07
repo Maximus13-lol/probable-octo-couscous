@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from . import gemini, long_dossier, quality
 from .long_pilot import SECTION_ORDER, ffmpeg, validate_editorial
 from .long_preview import SIZE, make_preview
+from .night_cases_music import mix_music
 from .utils import ROOT, find_font, load_json, log, setup_logging
 
 MOSCOW = ZoneInfo("Europe/Moscow")
@@ -268,7 +269,7 @@ def add_archive_footage(output: Path, shots: list[dict], topic: str, positions: 
     return accepted
 
 
-def render(output: Path, stop: dt.datetime, materials: Path | None = None) -> None:
+def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, day: dt.date) -> None:
     from . import narration, tts
     from .images import _download
 
@@ -415,15 +416,17 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None) -> No
     concat.write_text("".join(f"file '{p.name}'\n" for p in (intro, *(clip_path(i) for i in indexes))))
     video = output / "night-cases.mp4"
     ffmpeg("-f", "concat", "-safe", "1", "-i", str(concat), "-c", "copy", "-movflags", "+faststart", str(video))
-    if not 900 <= duration(video) <= 1500:
+    video_seconds = duration(video)
+    if not 900 <= video_seconds <= 1500:
         raise ValueError("Финальный файл должен длиться 15–25 минут")
+    music_title = mix_music(video, day, duration(intro), video_seconds)
     preview = next((output / item["image"] for item in archive), None) or output / "preview-frame.jpg"
     if not preview.exists():
         ffmpeg("-ss", "5", "-i", str(video), "-frames:v", "1", str(preview))
     headline = " ".join(load_json(output / "chapter-00.json")["shots"][0]["caption"].split()[:3])
     make_preview(preview, headline, output / "thumbnail.jpg")
     write_json(output / "episode.json", {"topic": article["title"], "headline": headline,
-                                         "references": [article["url"]], "credits": [item for item, _ in available],
+                                         "music": music_title, "references": [article["url"]], "credits": [item for item, _ in available],
                                          "media_hashes": sorted(previous_bytes - {digest for entry in history for digest in entry.get("media_hashes", [])})})
 
 
@@ -436,6 +439,8 @@ def deliver(output: Path, day: dt.date) -> None:
     references = "\n".join(episode["references"])
     credits = "\n".join(f"{x['credit']} · {x['license']} · {x['source_url']}" for x in episode["credits"])
     description = f"Ночные дела · Папка №13\n\nИсточники\n{references}\n\nАрхивные материалы\n{credits}"
+    if episode.get("music"):
+        description += f"\n\nМузыка · {episode['music']} · CC0 1.0"
     description = description.replace("<", "‹").replace(">", "›")
     if len(description.encode()) > 4900:
         raise ValueError("Атрибуция материалов не помещается в описание")
@@ -471,7 +476,7 @@ def main():
     elif args.mode == "render":
         now = dt.datetime.now(dt.timezone.utc)
         release = dt.datetime.combine(args.date, dt.time(17, 45), MOSCOW)
-        render(args.output, min(release - dt.timedelta(minutes=20), now + dt.timedelta(hours=4)), args.materials)
+        render(args.output, min(release - dt.timedelta(minutes=20), now + dt.timedelta(hours=4)), args.materials, day=args.date)
     else:
         deliver(args.output, args.date)
 
