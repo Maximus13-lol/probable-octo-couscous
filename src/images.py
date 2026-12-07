@@ -149,13 +149,13 @@ def generate_images(board: dict, run_dir: Path) -> list[Path]:
     for scene in board["scenes"]:
         i = scene["index"]
         path = img_dir / f"scene_{i:02d}.jpg"
-        full_prompt = style.build_prompt(scene["prompt"], characters)
+        full_prompt = style.build_prompt(scene["prompt"], characters, scene_index=i)
         scene["full_prompt"] = full_prompt
         if path.exists() and path.stat().st_size > 10_000:
             paths.append(path)
             continue
         try:
-            img = _download(full_prompt, style.SEED)
+            img = _download(full_prompt, (style.SEED + i) % (2**31))
             fit_vertical(img).save(path, quality=93)
             log.info("Картинка %d/%d готова (%dx%d → %dx%d)", i + 1, len(board["scenes"]),
                      img.width, img.height, VIDEO_W, VIDEO_H)

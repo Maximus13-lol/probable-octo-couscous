@@ -3,16 +3,18 @@ from __future__ import annotations
 
 from .utils import env
 
-# Фиксированный seed → Pollinations рисует в одной «руке»; меняется через IMAGE_SEED.
 SEED = int(env("IMAGE_SEED", "424242"))
 MODEL = env("POLLINATIONS_MODEL", "flux")
 
-STYLE_PREFIX = (
-    "dark cinematic concept art, matte painting, dramatic chiaroscuro lighting, volumetric fog and light rays, "
-    "deep shadows, muted teal and amber palette, rich textures, sharp focus on the main subject, "
-    "strong foreground-background depth, rule of thirds, award-winning composition, vertical 9:16"
+SCENE_STYLES = (
+    "wide editorial establishing shot, natural light and clear environmental detail",
+    "intimate documentary close-up, crisp subject texture and a restrained background",
+    "clear evidentiary detail, directional light and readable materials",
+    "editorial reconstruction, layered depth and location-specific color",
+    "documentary closing image, emphatic silhouette of the subject and natural contrast",
 )
-STYLE_SUFFIX = "consistent art style, atmospheric, mysterious mood"
+STYLE_SUFFIX = "documentary visual storytelling, realistic proportions, vertical 9:16"
+
 # Flux не поддерживает negative prompt и от слов «text/letters» в промпте чаще рисует надписи,
 # поэтому запреты не перечисляем, а описываем «чистый» кадр.
 CLEAN = "clean image without any lettering"
@@ -23,7 +25,7 @@ RECURRING_CHARACTERS = {
 }
 
 
-def build_prompt(scene_prompt: str, characters: list[dict] | None = None) -> str:
+def build_prompt(scene_prompt: str, characters: list[dict] | None = None, *, scene_index: int = 0) -> str:
     """Склеивает стиль + описание персонажей (только тех, кто упомянут в сцене) + промпт сцены."""
     char_bits = []
     lowered = scene_prompt.lower()
@@ -32,7 +34,7 @@ def build_prompt(scene_prompt: str, characters: list[dict] | None = None) -> str
     for name, desc in all_chars.items():
         if name in lowered:
             char_bits.append(f"{name} is {desc}")
-    parts = [STYLE_PREFIX, scene_prompt.strip().rstrip(".")]
+    parts = [scene_prompt.strip().rstrip("."), SCENE_STYLES[scene_index % len(SCENE_STYLES)]]
     if char_bits:
         parts.append("; ".join(char_bits))
     parts.append(STYLE_SUFFIX)

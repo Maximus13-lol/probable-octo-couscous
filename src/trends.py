@@ -38,6 +38,21 @@ YT_QUERIES = [
     ("unexplained mystery #shorts", "en"),
     ("creepy mystery facts #shorts", "en"),
 ]
+VIRAL_QUERIES = [
+    ("динозавры вымирание #shorts", "ru"),
+    ("зона 51 секреты #shorts", "ru"),
+    ("загадки СССР #shorts", "ru"),
+    ("тайны древнего Египта #shorts", "ru"),
+    ("тайны космоса #shorts", "ru"),
+    ("Титаник факты #shorts", "ru"),
+]
+VIRAL_RESERVE = [
+    ("Почему вымерли нептичьи динозавры и что обнаружили в кратере Чиксулуб", "Cretaceous–Paleogene extinction event"),
+    ("Что испытания самолётов U-2 раскрывают об истории Зоны 51", "Area 51 U-2 flight testing"),
+    ("Почему советскую лунную ракету Н-1 так и не запустили к Луне", "Soviet N1 lunar rocket"),
+    ("Что глубоководные съёмки рассказали о последних минутах Титаника", "Wreck of the Titanic"),
+]
+
 REDDIT_SUBS = ["UnresolvedMysteries", "HighStrangeness", "todayilearned"]
 SOURCE_WEIGHT = {"youtube": 1.0, "reddit": 0.5, "google_trends": 0.35}   # по статистике канала: провалы — из Reddit/Trends
 
@@ -103,7 +118,7 @@ def _rotated_queries() -> list[tuple[str, str]]:
     return YT_QUERIES[k:] + YT_QUERIES[:k]
 
 
-def fetch_youtube() -> list[dict]:
+def fetch_youtube(*, viral: bool = False) -> list[dict]:
     from .upload import get_youtube_client  # локальный импорт: googleapiclient тяжёлый
 
     yt = get_youtube_client(readonly=True)
@@ -118,7 +133,12 @@ def fetch_youtube() -> list[dict]:
     ids: dict[str, str] = {}
     calls = 0
     per_run = int(env("YT_QUERIES_PER_RUN", "3"))  # 3 ролика в день × 3 запроса ≈ дневной лимит 10
-    for q, lang in _rotated_queries()[:min(left, per_run)]:
+    queries = _rotated_queries()
+    if viral:
+        day = dt.datetime.now(ZoneInfo("Europe/Moscow")).date()
+        start = day.toordinal() % len(VIRAL_QUERIES)
+        queries = VIRAL_QUERIES[start:] + VIRAL_QUERIES[:start] + queries
+    for q, lang in queries[:min(left, per_run)]:
         try:
             resp = retry(tries=3, label="yt.search")(
                 lambda: yt.search().list(
@@ -339,17 +359,21 @@ def _retention_hint() -> str:
         return ""
 
 
-def choose_with_gemini(cands: list[dict], used: list[dict], *, news_only: bool = False) -> dict:
+def choose_with_gemini(cands: list[dict], used: list[dict], *, news_only: bool = False, viral: bool = False) -> dict:
     cands = cands[:12]
     criteria = {"hook": 3, "evidence": 3, "visuals": 2, "channel_fit": 2}
+    popularity_bonus = [round(20 * c.get("score", 0)) if viral else 0 for c in cands]
     lines = []
     for i, c in enumerate(cands):
         m = c["metrics"]
-        lines.append(f"{i}. [{c['source']}] {c['title']} | скорость={m.get('velocity')} | {m}")
+        lines.append(f"{i}. [{c['source']}] {c['title']} | скорость={m.get('velocity')} | {m} | бонус популярности={popularity_bonus[i]}")
     used_list = "; ".join(u.get("topic", "") for u in used[-150:]) or "нет"
     news_rule = ("Допускай только конкретное новое событие или новый документ из заголовка, "
                  "подходящий жанру загадок. Не превращай дату публикации пересказа в дату события."
                  if news_only else "")
+    viral_rule = ("Приоритет — узнаваемые массовой аудитории темы с подтверждённым интересом. "
+                  "К взвешенной оценке прибавь указанный бонус популярности. "
+                  "Выбирай проверяемый угол без конспирологии и кликбейта." if viral else "")
     prompt = f"""Ты продюсер YouTube Shorts канала на русском языке про тайны, загадки и необъяснимые случаи.
 Ниже кандидаты из трендов (YouTube Shorts, Reddit, Google Trends) с метрикой скорости (просмотры или очки в час).
 
@@ -364,6 +388,7 @@ visuals — наличие осмысленного визуального ря�
 Выбери подходящую тему с максимальной взвешенной оценкой: 3*hook + 3*evidence + 2*visuals + 2*channel_fit.
 Для неподходящих тем дай eligible=false и кратко объясни причину.
 {news_rule}
+{viral_rule}
 Тема должна быть безопасной для YouTube: без жестокости и подробностей убийств, без детей в «взрослом»
 контексте (браки, любовь, насилие) и без детей-жертв, без политики, без болезней и катастроф с жертвами.
 Если кандидат — не про тайну, можно взять из него загадочный факт.{_documented_hint()}{_retention_hint()}
@@ -395,7 +420,7 @@ visuals — наличие осмысленного визуального ря�
             if any(type(row.get(key)) is not int or not 0 <= row[key] <= 5 for key in criteria):
                 return "оценки должны быть целыми числами от 0 до 5"
             if row["eligible"]:
-                scores[index] = sum(row[key] * weight for key, weight in criteria.items())
+                scores[index] = sum(row[key] * weight for key, weight in criteria.items()) + popularity_bonus[index]
         if obj["index"] not in scores or scores[obj["index"]] != max(scores.values()):
             return "выбери подходящего кандидата с максимальной суммой"
         if is_used(obj["topic"], used):
@@ -442,7 +467,7 @@ def fresh_candidates(day: dt.date) -> list[dict]:
     return candidates[:12]
 
 
-def scout(run_dir: Path, forced_topic: str | None = None, exclude: list[str] | None = None) -> dict:
+def scout(run_dir: Path, forced_topic: str | None = None, exclude: list[str] | None = None, *, viral: bool = False) -> dict:
     """exclude — темы, отклонённые в этом запуске (например, история вышла похожей на прошлую)."""
     from . import uniqueness
 
@@ -459,7 +484,7 @@ def scout(run_dir: Path, forced_topic: str | None = None, exclude: list[str] | N
         save_json(run_dir / "trends_report.json", report)
         return choice
 
-    target_day = news_slot()
+    target_day = None if viral else news_slot()
     if target_day is not None:
         report["news"] = {"slot_date": target_day.isoformat(), "status": "fallback"}
         try:
@@ -485,7 +510,7 @@ def scout(run_dir: Path, forced_topic: str | None = None, exclude: list[str] | N
     items: list[dict] = []
     for name, fn in (("youtube", fetch_youtube), ("reddit", fetch_reddit), ("google_trends", fetch_google_trends)):
         try:
-            got = fn()
+            got = fn(viral=viral) if name == "youtube" else fn()
         except Exception as exc:  # noqa: BLE001 — ни один источник не должен ронять конвейер
             log.warning("Источник %s упал: %s", name, exc)
             got = []
@@ -503,7 +528,7 @@ def scout(run_dir: Path, forced_topic: str | None = None, exclude: list[str] | N
             if not pool:
                 break
             try:
-                g = choose_with_gemini(pool, blocked)
+                g = choose_with_gemini(pool, blocked, viral=viral)
             except Exception as exc:  # noqa: BLE001
                 log.warning("Gemini не смог выбрать тему: %s", exc)
                 break
@@ -522,6 +547,13 @@ def scout(run_dir: Path, forced_topic: str | None = None, exclude: list[str] | N
                       "source": c["source"], "source_title": c["title"], "source_url": c.get("url"),
                       "metrics": c["metrics"], "score": c.get("score"), "reason": g.get("reason", "")}
             break
+
+    if choice is None and viral:
+        for ru, en in VIRAL_RESERVE:
+            if not is_used(ru, blocked) and not is_used(en, blocked):
+                choice = {"topic": ru, "topic_en": en, "hook": "", "source": "evergreen",
+                          "metrics": {}, "reason": "известная проверяемая тема из редакционного резерва"}
+                break
 
     # 2) Свежая тема от Gemini, если тренды не дали новой
     if choice is None and gemini.available():

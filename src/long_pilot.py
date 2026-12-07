@@ -201,7 +201,7 @@ def render(dossier: dict, output: Path, *, smoke: bool = False) -> Path:
         resolve_illustrations(chapters, output)
         board = {"scenes": [{"index": scene["index"], "text": scene["text"]} for scene in chapters]}
         directed = retry_generation(narration.direct, board, output)
-        voices = retry_generation(tts.synthesize, directed, output, vosk_only=True)
+        voices = retry_generation(tts.synthesize, directed, output, local_first=True)
     speech_tempo = [] if smoke else ["-af", "atempo=1.06"]
     intro = render_intro(output)
     clips = [intro.name] if intro else []
