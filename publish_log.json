@@ -1381,5 +1381,25 @@
     "manual": false,
     "publish_at": "2026-12-07T06:00:00Z",
     "slot_date": "2026-12-07"
+  },
+  {
+    "date": "2026-12-07",
+    "run_id": "20261207_000005",
+    "video_id": "XH6tHZGZb6U",
+    "url": "https://youtube.com/shorts/XH6tHZGZb6U",
+    "title": "Дело №35: Как создали геоглифы Наска? #Shorts",
+    "topic": "Как создавали геоглифы Наска и почему линии сохранились в пустыне",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 35,
+    "question": "Какая версия происхождения геоглифов кажется вам самой убедительной?",
+    "manual": false,
+    "publish_at": "2026-12-07T15:25:00Z",
+    "slot_date": "2026-12-07"
   }
 ]
