@@ -5,6 +5,7 @@ on:
     types: [completed]
     branches: [release/nightly-shorts]
   schedule:
+    - cron: "41 23 * * *"
     - cron: "11 1,3,5,7,9,11,13 * * *"
   workflow_dispatch:
     inputs:
@@ -18,7 +19,6 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  actions: read
   contents: write
 
 jobs:
@@ -27,7 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 345
     env:
-      GH_TOKEN: ${{ github.token }}
       RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
       PUBLISH: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
     steps:
@@ -46,15 +45,12 @@ jobs:
           day=$(TZ=Europe/Moscow date +%F)
           hour=$(TZ=Europe/Moscow date +%H%M)
           if [[ "$hour" > 1724 || -e "long/night-cases/$day.json" ]]; then exit 0; fi
-          gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/413812533/runs" \
-            -f branch=release/nightly-shorts -f event=workflow_dispatch -F per_page=50 \
-            --jq .workflow_runs > "$RUNNER_TEMP/short-runs.json"
           python -m pip install -q "Pillow>=10,<12" requests
-          ready=$(python -m src.night_cases gate "$day" output/night-cases --runs "$RUNNER_TEMP/short-runs.json")
+          ready=$(python -m src.night_cases gate "$day" output/night-cases)
           if [[ "$ready" == true ]]; then
             echo "date=$day" >> "$GITHUB_OUTPUT"
           else
-            echo "В журнале и среди успешных запусков ещё нет обоих Shorts за $day"
+            echo "В журнале ещё нет подтверждённых загрузок обоих Shorts за $day"
           fi
 
       - name: Восстановить готовые части выпуска
