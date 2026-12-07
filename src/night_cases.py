@@ -119,16 +119,14 @@ def make_chapters(article: dict, output: Path, stop: dt.datetime) -> list[dict]:
     return result
 
 
-def uploaded_shorts(entries: list[dict], runs: list[dict], day: dt.date) -> bool:
-    expected = {"morning": "08:00-09:30", "1": "18:00-19:30"}
-    return all(
-        any(e.get("slot_date") == day.isoformat() and e.get("slot") == slot
-            and e.get("video_id") and not e.get("deleted") for e in entries)
-        and any(r.get("conclusion") == "success"
-                and r.get("display_title", "").startswith(f"Shorts {day.isoformat()} · slot {key} · case ")
-                for r in runs)
-        for key, slot in expected.items()
-    )
+def uploaded_shorts(entries: list[dict], day: dt.date) -> bool:
+    # The upload receipt identifies the date and slot even for scheduled or retried Shorts.
+    confirmed_slots = {
+        e.get("slot") for e in entries
+        if e.get("slot_date") == day.isoformat() and e.get("video_id")
+        and e.get("publish_at") and not e.get("deleted")
+    }
+    return {"08:00-09:30", "18:00-19:30"} <= confirmed_slots
 
 
 def unique_materials(materials: list[dict], folder: Path) -> list[dict]:
@@ -467,12 +465,11 @@ def main():
     parser.add_argument("mode", choices=("gate", "render", "deliver"))
     parser.add_argument("date", type=dt.date.fromisoformat)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--runs", type=Path)
     parser.add_argument("--materials", type=Path)
     args = parser.parse_args()
     setup_logging()
     if args.mode == "gate":
-        print("true" if uploaded_shorts(load_json(Path("publish_log.json")), load_json(args.runs), args.date) else "false")
+        print("true" if uploaded_shorts(load_json(Path("publish_log.json")), args.date) else "false")
     elif args.mode == "render":
         now = dt.datetime.now(dt.timezone.utc)
         release = dt.datetime.combine(args.date, dt.time(17, 45), MOSCOW)
