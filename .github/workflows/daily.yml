@@ -1,4 +1,5 @@
 name: Daily YouTube Short
+run-name: ${{ inputs.planned_slot != '' && format('Shorts {0} · slot {1} · case {2}', inputs.planned_date, inputs.planned_slot, inputs.planned_case) || 'Daily YouTube Short' }}
 
 on:
   schedule:
