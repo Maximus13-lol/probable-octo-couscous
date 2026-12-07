@@ -1421,5 +1421,25 @@
     "manual": true,
     "publish_at": "2026-12-07T17:25:00Z",
     "slot_date": "2026-12-07"
+  },
+  {
+    "date": "2026-12-07",
+    "run_id": "20261207_000026",
+    "video_id": "BK-4P9eR_6A",
+    "url": "https://youtube.com/shorts/BK-4P9eR_6A",
+    "title": "Дело №36: Как древняя Петра прятала воду в пустыне #Shorts",
+    "topic": "Как древняя Петра запасала воду в пустыне с помощью каналов и цистерн",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 36,
+    "question": "Как бы вы решили проблему нехватки воды в пустыне без современных технологий?",
+    "manual": true,
+    "publish_at": "2026-12-07T16:25:00Z",
+    "slot_date": "2026-12-07"
   }
 ]
