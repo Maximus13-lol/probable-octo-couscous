@@ -200,6 +200,74 @@ def render_silent_intro(output: Path) -> Path:
     return intro
 
 
+def add_archive_footage(output: Path, shots: list[dict], topic: str, positions: dict,
+                        sources: set[str], hashes: set[str], stop: dt.datetime) -> list[dict]:
+    from . import night_footage
+
+    path = output / "automatic-footage.json"
+    saved = load_json(path, default={})
+    accepted = []
+    for key, item in saved.items():
+        index = int(key)
+        if index in positions or not (output / item["video"]).is_file():
+            continue
+        if item["source_url"] in sources or item["digest"] in hashes:
+            continue
+        positions[index] = (item, output)
+        sources.add(item["source_url"])
+        hashes.add(item["digest"])
+        accepted.append(item)
+
+    manual_count = sum("video" in item and item not in accepted for item, _ in positions.values())
+    limit = night_footage.MAX_INSERTS - manual_count - len(accepted)
+    if limit <= 0 or (output / "automatic-footage.done").exists():
+        return accepted
+    # Reserve time for rendering; an optional insert must never delay the deadline.
+    search_until = min(stop - dt.timedelta(minutes=12), dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=12))
+    if dt.datetime.now(dt.timezone.utc) >= search_until:
+        return accepted
+    folder = output / "footage"
+    folder.mkdir(exist_ok=True)
+    occupied = set(positions) | {i for i in range(len(shots)) if (output / f"clip-{i:03d}.mp4").exists()}
+    pending = []
+    for attempt in range(2):
+        if dt.datetime.now(dt.timezone.utc) >= search_until:
+            break
+        if not pending:
+            try:
+                pending = night_footage.plan(shots, topic, occupied, limit)
+            except (OSError, RuntimeError, ValueError) as exc:
+                log.warning("План архивных вставок недоступен: %s", exc)
+                continue
+        deferred = []
+        for candidate in pending:
+            if dt.datetime.now(dt.timezone.utc) >= search_until:
+                break
+            index = candidate["index"]
+            try:
+                item = night_footage.find_one(candidate["query"], shots[index], topic, folder, sources, hashes)
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+                log.warning("Вставка для сцены %d отложена: %s", index, exc)
+                deferred.append(candidate)
+                continue
+            if item is None:
+                deferred.append(candidate)
+                continue
+            positions[index] = (item, output)
+            occupied.add(index)
+            sources.add(item["source_url"])
+            hashes.add(item["digest"])
+            accepted.append(item)
+            saved[str(index)] = item
+            write_json(path, saved)
+            limit -= 1
+        pending = deferred
+        if not pending or limit <= 0:
+            break
+    (output / "automatic-footage.done").touch()
+    return accepted
+
+
 def render(output: Path, stop: dt.datetime, materials: Path | None = None) -> None:
     from . import narration, tts
     from .images import _download
@@ -305,6 +373,10 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None) -> No
                 path.unlink()
             else:
                 previous_bytes.add(digest)
+
+    automatic = add_archive_footage(output, shots, article["title"], positions, used_sources,
+                                    previous_bytes, stop)
+    available.extend((item, output) for item in automatic)
 
     total_speech = sum(duration(voice_path(i)) for i in indexes)
     tempo = min(1.0, max(0.94, total_speech / 920)) if total_speech < 920 else max(1.0, total_speech / 1450)
