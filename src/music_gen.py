@@ -27,9 +27,12 @@ def _lowpass(x: np.ndarray, alpha: float) -> np.ndarray:
     return y
 
 
-def generate(path: Path, duration: float = 70.0, seed: int = 7) -> Path:
+def generate(path: Path, duration: float = 70.0, seed: int = 7, *,
+             bpm: int = 72, progression: tuple[tuple[int, ...], ...] = (
+                 (57, 60, 64, 67, 71), (53, 57, 60, 64, 69),
+                 (48, 55, 59, 64, 67), (55, 59, 62, 64, 71),
+             ), texture: float = 1.0, seamless: bool = False) -> Path:
     rng = np.random.default_rng(seed)
-    bpm = 72
     beat = 60 / bpm
     bar = beat * 4
     n = int(SR * duration)
@@ -37,8 +40,6 @@ def generate(path: Path, duration: float = 70.0, seed: int = 7) -> Path:
     out = np.zeros(n)
 
     # Am9 – Fmaj7 – Cmaj7 – G6, по такту на аккорд
-    prog = [[57, 60, 64, 67, 71], [53, 57, 60, 64, 69], [48, 55, 59, 64, 67], [55, 59, 62, 64, 71]]
-    bass = [45, 41, 36, 43]
     n_bars = int(np.ceil(duration / bar))
     for b in range(n_bars):
         s, e = int(b * bar * SR), min(n, int((b + 1) * bar * SR))
@@ -46,11 +47,11 @@ def generate(path: Path, duration: float = 70.0, seed: int = 7) -> Path:
             break
         tt = t[s:e] - t[s]
         env = np.minimum(1, tt / 0.4) * np.exp(-tt / (bar * 1.4))
-        chord = prog[b % 4]
+        chord = progression[b % len(progression)]
         for m in chord:
             f = _note(m) * (1 + rng.normal(0, 0.0008))
             out[s:e] += 0.06 * env * (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt))
-        fb = _note(bass[b % 4])
+        fb = _note(chord[0] - 12)
         benv = np.exp(-tt / 1.2)
         out[s:e] += 0.18 * benv * np.sin(2 * np.pi * fb * tt)
 
@@ -71,7 +72,7 @@ def generate(path: Path, duration: float = 70.0, seed: int = 7) -> Path:
     crackle = np.zeros(n)
     idx = rng.integers(0, n, int(duration * 6))
     crackle[idx] = rng.normal(0, 0.25, len(idx))
-    out += crackle + rng.normal(0, 0.004, n)
+    out += texture * (crackle + rng.normal(0, 0.004, n))
 
     out = _lowpass(out, 0.18)  # «тёплый» глухой звук
     # лёгкое «плавание» громкости (как старая плёнка)
@@ -79,6 +80,11 @@ def generate(path: Path, duration: float = 70.0, seed: int = 7) -> Path:
     out /= np.max(np.abs(out)) + 1e-9
     out *= 0.8
     stereo = np.stack([out, np.roll(out, int(0.012 * SR))], axis=1)
+    if seamless:
+        edge_samples = int(0.06 * SR)
+        ramp = np.linspace(0, 1, edge_samples)[:, None]
+        stereo[:edge_samples] *= ramp
+        stereo[-edge_samples:] *= ramp[::-1]
     pcm = (stereo * 32767).astype(np.int16)
     path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(path), "wb") as w:
