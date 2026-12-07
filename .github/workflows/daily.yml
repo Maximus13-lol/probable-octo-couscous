@@ -195,7 +195,7 @@ jobs:
           VOICE_KEY: ${{ secrets.VOICE_KEY }}
         run: |
           if [ -z "$VOICE_KEY" ] || [ ! -f assets/voice/ref.flac.gpg ]; then
-            echo "::warning::Нет VOICE_KEY — озвучка запасным голосом"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+            echo "::warning::Нет VOICE_KEY — запасной голос автора недоступен"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           gpg --batch --quiet --pinentry-mode loopback --passphrase "$VOICE_KEY" -o assets/voice/ref.flac -d assets/voice/ref.flac.gpg \
             && echo "ok=true" >> "$GITHUB_OUTPUT" || { echo "::warning::Образец голоса не расшифрован"; echo "ok=false" >> "$GITHUB_OUTPUT"; }
@@ -209,6 +209,7 @@ jobs:
 
       - name: Голос автора — окружение Qwen3-TTS
         if: steps.voice.outputs.ok == 'true'
+        continue-on-error: true
         timeout-minutes: 15
         run: |
           if [ ! -x ~/qwen-venv/bin/python ]; then

@@ -20,29 +20,14 @@ PAUSE = 0.2         # пауза между сценами по умолчани
 TAIL = 0.8          # хвост после последней фразы
 MUSIC_VOLUME = float(env("MUSIC_VOLUME", "0.12"))
 MUSIC_FADE_OUT = 2.5
-ZOOM = 0.08         # Ken Burns: 1.00 → 1.08
 
 
-def ken_burns_fn(path: Path, duration: float, index: int):
-    img = Image.open(path).convert("RGB")
-    if img.size != (VIDEO_W, VIDEO_H):
-        img = img.resize((VIDEO_W, VIDEO_H), Image.LANCZOS)
-    zoom_in = index % 2 == 0
-    # лёгкий дрейф: чётные сцены — к центру, нечётные — с небольшим сдвигом
-    rng = random.Random(index)
-    dx, dy = rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25)
-
-    def frame(t: float) -> np.ndarray:
-        p = min(1.0, max(0.0, t / max(duration, 1e-3)))
-        p = p * p * (3 - 2 * p)  # плавный старт/финиш
-        z = 1 + ZOOM * (p if zoom_in else 1 - p)
-        w, h = VIDEO_W / z, VIDEO_H / z
-        cx = VIDEO_W / 2 + dx * (VIDEO_W - w) * p
-        cy = VIDEO_H / 2 + dy * (VIDEO_H - h) * p
-        box = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
-        return np.array(img.resize((VIDEO_W, VIDEO_H), Image.BILINEAR, box=box))
-
-    return frame
+def load_scene_frame(path: Path) -> np.ndarray:
+    with Image.open(path) as source:
+        image = source.convert("RGB")
+    if image.size != (VIDEO_W, VIDEO_H):
+        image = image.resize((VIDEO_W, VIDEO_H), Image.LANCZOS)
+    return np.asarray(image)
 
 
 def pick_music(run_dir: Path, duration: float) -> Path:
@@ -53,16 +38,6 @@ def pick_music(run_dir: Path, duration: float) -> Path:
         return t
     log.warning("Папка music/ пуста — генерирую процедурный лоу-фай трек (без авторских прав)")
     return music_gen.generate(run_dir / "music_generated.wav", duration=duration + 2, seed=random.randint(1, 10_000))
-
-
-def _grain_frames(n: int = 6, strength: int = 9) -> list[np.ndarray]:
-    """Несколько кадров монохромного зерна (крупица 2x2), циклично по кадрам."""
-    rng = np.random.default_rng(13)
-    out = []
-    for _ in range(n):
-        small = rng.normal(0, strength, (VIDEO_H // 2, VIDEO_W // 2, 1)).astype(np.int16)
-        out.append(np.repeat(np.repeat(small, 2, axis=0), 2, axis=1))
-    return out
 
 
 POP = 0.16
@@ -147,13 +122,13 @@ def assemble(board: dict, images: list[Path], tts: list[dict], run_dir: Path, ou
             subs_end = cta_start
     log.info("Длительность ролика: %.1f с (история %.1f с + концовка), сцен: %d", total, story_end, n)
 
-    # --- видео-слой: одна функция кадра (Ken Burns + crossfade + субтитры) — в разы быстрее,
+    # --- видео-слой: одна функция кадра (статичные кадры + crossfade + субтитры) — в разы быстрее,
     # чем CompositeVideoClip из сотни клипов с полнокадровым альфа-смешиванием
-    spans = []  # (begin, end, frame_fn)
+    spans = []  # (begin, end, RGB)
     for i, (img, t0) in enumerate(zip(images, starts)):
         begin = t0 - CROSSFADE if i > 0 else 0.0
         end = starts[i + 1] if i + 1 < n else total
-        spans.append((begin, end, ken_burns_fn(img, end - begin, i)))
+        spans.append((begin, end, load_scene_frame(img)))
 
     subs = []
     for ev in build_subtitles(board, tts, starts, subs_end or total, run_dir):
@@ -164,16 +139,14 @@ def assemble(board: dict, images: list[Path], tts: list[dict], run_dir: Path, ou
         subs.append((ev.start, ev.end, ys, rgba[:, :, :3].astype(np.float32), alpha, rgba if ev.pop else None))
 
     brand_layers = _brand_layers(brand) if brand else []
-    grain = _grain_frames() if env("FILM_GRAIN", "1") == "1" else []
 
     def frame(t: float) -> np.ndarray:
         active = [(b, e, f) for b, e, f in spans if b <= t < e] or [spans[-1]]
-        b, e, f = active[-1]
-        out = f(t - b)
+        b, _, out = active[-1]
         if len(active) > 1:  # crossfade с предыдущей сценой
-            pb, pe, pf = active[-2]
+            _, _, previous = active[-2]
             a = min(1.0, max(0.0, (t - b) / CROSSFADE))
-            out = (pf(t - pb).astype(np.float32) * (1 - a) + out.astype(np.float32) * a).astype(np.uint8)
+            out = (previous.astype(np.float32) * (1 - a) + out.astype(np.float32) * a).astype(np.uint8)
         for s0, s1, ys, rgb, al, pop in subs:
             if s0 <= t < s1:
                 out = out.copy() if not out.flags.writeable else out
@@ -190,11 +163,8 @@ def assemble(board: dict, images: list[Path], tts: list[dict], run_dir: Path, ou
                 region = out[y0:y0 + h, x0:x0 + w].astype(np.float32)
                 a = al * fade
                 out[y0:y0 + h, x0:x0 + w] = (region * (1 - a) + rgb * a).astype(np.uint8)
-        if grain:  # лёгкое плёночное зерно — «живая» картинка вместо стерильной
-            g = grain[int(t * FPS) % len(grain)]
-            out = np.clip(out.astype(np.int16) + g, 0, 255).astype(np.uint8)
         if cta_start is not None and t >= cta_start:
-            out = cta.apply(out, t - cta_start, cta_cfg)
+            out = cta.apply(out.copy() if not out.flags.writeable else out, t - cta_start, cta_cfg)
         return out
 
     video = VideoClip(frame, duration=total)
