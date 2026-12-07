@@ -1401,5 +1401,25 @@
     "manual": false,
     "publish_at": "2026-12-07T15:25:00Z",
     "slot_date": "2026-12-07"
+  },
+  {
+    "date": "2026-12-07",
+    "run_id": "20261206_235958",
+    "video_id": "zqGZ-FExK6Y",
+    "url": "https://youtube.com/shorts/zqGZ-FExK6Y",
+    "title": "Дело №37: Как мороз выточил каменные башни #Shorts",
+    "topic": "Как мороз и дождь выточили каменные башни каньона Брайс",
+    "source": "manual",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": null,
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 37,
+    "question": "Как вы думаете, сколько лет ушло на создание этих каменных башен?",
+    "manual": true,
+    "publish_at": "2026-12-07T17:25:00Z",
+    "slot_date": "2026-12-07"
   }
 ]
