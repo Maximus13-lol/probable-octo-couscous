@@ -379,14 +379,14 @@ def gemini_homograph_choices(todo: list[tuple[str, WordInfo]]) -> list[int | Non
     return [next((n for n, ch in enumerate(a) if ch.isupper()), None) for a in res["answers"]]
 
 
-def resolve_homographs(items: list[tuple[str, WordInfo]], stresser: Stresser) -> list[dict]:
+def resolve_homographs(items: list[tuple[str, WordInfo]], stresser: Stresser, *, local_only: bool = False) -> list[dict]:
     """Ударение многозначных слов голосованием трёх источников: RUAccent (контекст), Gemini (контекст),
     словарь Vosk (частотность). Решает большинство; при ничьей — RUAccent. Если вариантов нет ни у кого —
     метки нет и синтезатор читает слово по своему словарю. Возвращает протокол решений (для артефактов)."""
     todo = [(ctx, w) for ctx, w in items if len(w.options) > 1]
     if not todo:
         return []
-    ge = gemini_homograph_choices(todo) or [None] * len(todo)
+    ge = (None if local_only else gemini_homograph_choices(todo)) or [None] * len(todo)
     vk_map = vosk_dictionary_choices({_strip_marks(w.display).lower().replace("ё", "е") for _, w in todo}
                                      | {_strip_marks(w.display).lower() for _, w in todo})
     report = []
@@ -772,7 +772,8 @@ def gemini_script(narr: list[dict]) -> str:
 
 
 # ====================================================================== шаг конвейера
-def direct(board: dict, run_dir: Path, voice: str | None = None, voice_styles: list[str] | None = None) -> list[dict]:
+def direct(board: dict, run_dir: Path, voice: str | None = None, voice_styles: list[str] | None = None,
+           *, local_only: bool = False) -> list[dict]:
     """Готовит для каждой сцены: display_text (с «ё»), ssml, plain_ssml, pause_after_ms.
     Записывает narration/scene_XX.ssml и narration.json (артефакты)."""
     cfg = voice_config()
@@ -787,7 +788,7 @@ def direct(board: dict, run_dir: Path, voice: str | None = None, voice_styles: l
 
     plans, director = None, "rules"
     tts_style = cfg.get("gemini", {}).get("style") or GEMINI_DEFAULT_STYLE
-    if gemini.available():
+    if not local_only and gemini.available():
         try:
             res = gemini_director(scenes, cfg, voice_styles or [])
             plans = res["scenes"]
@@ -813,7 +814,7 @@ def direct(board: dict, run_dir: Path, voice: str | None = None, voice_styles: l
                 sent = next((m.group() for m in re.finditer(r"[^.!?…]+[.!?…]*", sc["text"])
                              if m.start() <= w.start < m.end()), sc["text"])
                 items.append((sent.strip(), w))
-    homograph_report = resolve_homographs(items, stresser)
+    homograph_report = resolve_homographs(items, stresser, local_only=local_only)
     for r in homograph_report:
         log.info("Ударение «%s»: RUAccent %s, Gemini %s, словарь Vosk %s → %s",
                  r["word"], r["ruaccent"], r["gemini"], r["vosk_dictionary"], r["final"])
