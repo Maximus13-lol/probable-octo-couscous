@@ -1,0 +1,66 @@
+name: Исправить оформление пилота
+on:
+  push:
+    branches: [ops/night-cases-pilot-artwork]
+    paths: [.github/workflows/pilot-artwork-once.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python -m pip install Pillow requests python-dotenv google-api-python-client google-auth
+      - name: Обновить название
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          from src.upload import get_youtube_client
+          client = get_youtube_client()
+          video_id = "-J3l1CX8Cuo"
+          title = "Ночные дела: Тайна рукописи Войнича"
+          [original] = client.videos().list(part="snippet,status", id=video_id).execute()["items"]
+          snippet = original["snippet"]
+          fields = ("description", "tags", "categoryId", "defaultLanguage", "defaultAudioLanguage")
+          body = {key: snippet[key] for key in fields if key in snippet}
+          body["title"] = title
+          client.videos().update(part="snippet", body={"id": video_id, "snippet": body}).execute()
+          [updated] = client.videos().list(part="snippet,status", id=video_id).execute()["items"]
+          assert updated["snippet"]["title"] == title
+          assert all(updated["snippet"].get(k) == snippet.get(k) for k in fields)
+          for key in ("privacyStatus", "publishAt"):
+              assert updated["status"].get(key) == original["status"].get(key)
+          print(updated["snippet"]["title"])
+          PY
+      - name: Пересобрать обложку
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! curl -fsSL --max-time 40 --user-agent 'NightCases/1.0 (github.com/Maximus13-lol/probable-octo-couscous)' 'https://upload.wikimedia.org/wikipedia/commons/e/e6/F34r.jpg' -o manuscript.jpg; then
+            gh run download 48071793465 --name night-cases-2026-12-08 --dir pilot-artifact
+            video=$(find pilot-artifact -name night-cases.mp4 -print -quit)
+            ffmpeg -v error -ss 60 -i "$video" -frames:v 1 -y manuscript.jpg
+          fi
+          python -m src.long_preview manuscript.jpg 'Рукопись Войнича' thumbnail.jpg
+      - name: Установить новую обложку
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from src.cover import set_thumbnail
+          result = set_thumbnail("-J3l1CX8Cuo", Path("thumbnail.jpg"))
+          if result != "ok":
+              raise RuntimeError(result)
+          print("Обложка обновлена")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: updated-pilot-thumbnail
+          path: thumbnail.jpg
