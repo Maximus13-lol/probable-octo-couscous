@@ -1461,5 +1461,25 @@
     "manual": false,
     "publish_at": "2026-12-08T15:25:00Z",
     "slot_date": "2026-12-08"
+  },
+  {
+    "date": "2026-12-08",
+    "run_id": "20261207_233902",
+    "video_id": "OezWw0TpnOI",
+    "url": "https://youtube.com/shorts/OezWw0TpnOI",
+    "title": "8 декабря: Концерт Metallica в Антарктиде #Shorts",
+    "topic": "Первое в истории выступление музыкальной группы на всех семи континентах: концерт Metallica в Антарктиде",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 8 ДЕКАБРЯ",
+    "case": null,
+    "question": "А на каком из континентов побывали вы?",
+    "manual": false,
+    "publish_at": "2026-12-08T05:40:00Z",
+    "slot_date": "2026-12-08"
   }
 ]
