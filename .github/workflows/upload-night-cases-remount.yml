@@ -1,0 +1,56 @@
+name: Upload revised Night Cases pilot unlisted
+on:
+  push:
+    branches: [ops/upload-night-cases-remount]
+    paths: [.github/workflows/upload-night-cases-remount.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency: upload-night-cases-remount-48150215761
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48150215761
+          name: night-cases-2026-12-08-revised
+          path: recovered
+      - run: python -m pip install Pillow requests python-dotenv google-api-python-client google-auth
+      - name: Upload the existing MP4 as unlisted
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from src import cover, upload
+          from src.utils import setup_logging
+
+          setup_logging()
+          [video] = list(Path("recovered").rglob("night-cases.mp4"))
+          client = upload.get_youtube_client()
+          [original] = client.videos().list(part="snippet", id="-J3l1CX8Cuo").execute()["items"]
+          snippet = original["snippet"]
+          result = upload.upload(video, {
+              "title": "Ночные дела: Тайна рукописи Войнича — новый монтаж",
+              "description": snippet["description"], "tags": snippet.get("tags", []),
+              "category_id": snippet["categoryId"], "language": "ru",
+              "made_for_kids": False, "privacy_status": "unlisted",
+              "contains_synthetic_media": True, "paid_promotion": False,
+          }, Path("recovered"))
+          video_id = result["video_id"]
+          [item] = client.videos().list(part="status", id=video_id).execute()["items"]
+          assert item["status"]["privacyStatus"] == "unlisted", item["status"]["privacyStatus"]
+          print(f"UNLISTED_URL=https://www.youtube.com/watch?v={video_id}", flush=True)
+          print("Thumbnail:", cover.set_thumbnail(video_id, video.with_name("thumbnail.jpg")))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upload-result
+          path: recovered/upload_result.json
+          if-no-files-found: ignore
