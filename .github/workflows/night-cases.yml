@@ -13,9 +13,13 @@ on:
         description: "Поставить готовый выпуск на 17:45 МСК"
         type: boolean
         default: false
+      evening_pilot:
+        description: "Пилот сегодня вечером, если время 17:45 уже прошло"
+        type: boolean
+        default: false
 
 concurrency:
-  group: night-cases
+  group: ${{ inputs.evening_pilot && 'night-cases-evening-pilot' || 'night-cases' }}
   cancel-in-progress: false
 
 permissions:
@@ -27,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 345
     env:
+      EVENING_PILOT: ${{ inputs.evening_pilot || false }}
       RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
       PUBLISH: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
     steps:
@@ -44,7 +49,7 @@ jobs:
         run: |
           day=$(TZ=Europe/Moscow date +%F)
           hour=$(TZ=Europe/Moscow date +%H%M)
-          if [[ "$hour" > 1724 || -e "long/night-cases/$day.json" ]]; then exit 0; fi
+          if [[ -e "long/night-cases/$day.json" || ( "$EVENING_PILOT" != true && "$hour" > 1724 ) ]]; then exit 0; fi
           python -m pip install -q "Pillow>=10,<12" requests
           ready=$(python -m src.night_cases gate "$day" output/night-cases)
           if [[ "$ready" == true ]]; then
@@ -58,8 +63,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: output/night-cases/${{ steps.gate.outputs.date }}
-          key: night-cases-v1-${{ steps.gate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: night-cases-v1-${{ steps.gate.outputs.date }}-
+          key: night-cases-${{ inputs.evening_pilot && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: night-cases-${{ inputs.evening_pilot && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-
 
       - name: Кэш моделей Vosk и распознавания
         if: steps.gate.outputs.date != ''
@@ -102,10 +107,12 @@ jobs:
         env:
           DAY: ${{ steps.gate.outputs.date }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_CALL_TIMEOUT: '40'
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
         run: |
           args=()
+          if [[ "$EVENING_PILOT" == true ]]; then args+=(--evening-pilot); fi
           if [[ -f "assets/night-cases/$DAY/materials.json" ]]; then
             args+=(--materials "assets/night-cases/$DAY/materials.json")
           fi
@@ -116,7 +123,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: output/night-cases/${{ steps.gate.outputs.date }}
-          key: night-cases-v1-${{ steps.gate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: night-cases-${{ inputs.evening_pilot && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Зарезервировать загрузку
         if: steps.gate.outputs.date != '' && env.PUBLISH == 'true'
@@ -142,14 +149,17 @@ jobs:
           done
           exit 1
 
-      - name: Поставить выпуск на 17:45 МСК
+      - name: Запланировать публикацию выпуска
         if: steps.reserve.outputs.file != ''
         env:
           DAY: ${{ steps.gate.outputs.date }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: python -m src.night_cases deliver "$DAY" "output/night-cases/$DAY"
+        run: |
+          args=()
+          if [[ "$EVENING_PILOT" == true ]]; then args+=(--evening-pilot); fi
+          python -m src.night_cases deliver "$DAY" "output/night-cases/$DAY" "${args[@]}"
 
       - name: Сохранить идентификатор YouTube
         if: always() && steps.reserve.outputs.file != '' && hashFiles('output/night-cases/**/upload_result.json') != ''

@@ -17,6 +17,7 @@ from . import gemini, long_dossier, quality
 from .long_pilot import SECTION_ORDER, ffmpeg, validate_editorial
 from .long_preview import SIZE, make_preview
 from .night_cases_music import mix_music
+from .night_cases_script import generate_chapter, local_chapters, provider_timeout, russian_source
 from .utils import ROOT, find_font, load_json, log, setup_logging
 
 MOSCOW = ZoneInfo("Europe/Moscow")
@@ -52,10 +53,18 @@ def retry_missing(items, operation, stop: dt.datetime) -> None:
             time.sleep(min(60, max(0, (stop - dt.datetime.now(dt.timezone.utc)).total_seconds())))
 
 
-def source_article(output: Path, used: set[str]) -> dict:
+def source_article(output: Path, used: set[str], *, evening_pilot: bool = False) -> dict:
     path = output / "article.json"
     if article := load_json(path):
         return article
+    if evening_pilot:
+        reserve = load_json(ROOT / "assets/night-cases/script-reserve-voynich.json")
+        if reserve["topic"] not in used:
+            write_json(output / "script-source-ru.json", reserve)
+            article = {"title": reserve["topic"], "url": reserve["url"],
+                       "extract": reserve["extract"], "lang": "en"}
+            write_json(path, article)
+            return article
     for title in long_dossier.articles(used):
         pages = long_dossier.wiki(titles=title, redirects=1, prop="extracts|info|pageprops",
                                   ppprop="disambiguation", explaintext=1, inprop="url")["pages"]
@@ -64,6 +73,15 @@ def source_article(output: Path, used: set[str]) -> dict:
                 or len(page.get("extract", "")) < 8000):
             continue
         article = {"title": page["title"], "url": page["fullurl"], "extract": page["extract"][:32000], "lang": "en"}
+        try:
+            reserve = russian_source(page["title"])
+            if not reserve:
+                continue
+            local_chapters(reserve, SECTION_TASKS)
+        except (OSError, RuntimeError, ValueError) as exc:
+            log.warning("Справка для %s недоступна: %s", page["title"], exc)
+            continue
+        write_json(output / "script-source-ru.json", reserve)
         write_json(path, article)
         return article
     raise RuntimeError("Не найден новый документированный сюжет")
@@ -73,7 +91,11 @@ def make_chapters(article: dict, output: Path, stop: dt.datetime) -> list[dict]:
     def chapter_path(index):
         return output / f"chapter-{index:02}.json"
 
+    unavailable = set()
+    fallback = None
+
     def prepare(index):
+        nonlocal fallback
         path = chapter_path(index)
         if path.is_file():
             return
@@ -97,21 +119,37 @@ def make_chapters(article: dict, output: Path, stop: dt.datetime) -> list[dict]:
             if not 345 <= len(text.split()) <= 420 or quality.unsafe_topic(text):
                 return "Нужно 345–420 слов по теме, без графичных деталей"
             try:
-                validate_editorial({"chapters": previous + [{"text": text}]})
+                validate_editorial({"chapters": [{"text": chapter["text"]} for chapter in previous] + [{"text": text}]})
             except ValueError as exc:
                 return str(exc)
             return None
 
         context = "\n".join(f"{row['index'] + 1}: {row['text']}" for row in previous)
-        data = gemini.generate_json(f"""Сценарий документальной рубрики «Ночные дела». Глава {index + 1} из 8.
+        prompt = f"""Сценарий документальной рубрики «Ночные дела». Глава {index + 1} из 8.
 Задача: {SECTION_TASKS[index]}. Русский живой рассказ без приветствия, названия канала, выдумок и повторов.
 Используй только факты из справки; отмечай версии. Выдай 10–14 коротких кадров. В каждом кадре 19–35 слов речи,
 короткая конкретная подпись до семи слов и разный английский prompt для горизонтальной документальной иллюстрации.
 Всего речи 345–420 слов, стремись к 370. JSON: {{"shots":[{{"text":"...", "caption":"...", "prompt":"..."}}]}}.
 Справка: {article['title']}\n{article['extract']}
-Уже готовы эти главы, не повторяй их:\n{context}""", temperature=0.55, validate=validate, attempts=4)
+Уже готовы эти главы, не повторяй их:\n{context}"""
+        data = generate_chapter(prompt, validate, unavailable)
+        local = data is None
+        if local:
+            if fallback is None:
+                source_path = output / "script-source-ru.json"
+                source = load_json(source_path)
+                if not source:
+                    source = russian_source(article["title"])
+                    if not source:
+                        raise ValueError("Для сюжета нет русскоязычной справки")
+                    write_json(source_path, source)
+                fallback = local_chapters(source, SECTION_TASKS)
+            data = fallback[index]
+            if problem := validate(data):
+                raise ValueError(f"Резервная глава {index + 1}: {problem}")
+            log.info("Глава %d собрана из локальной справки", index + 1)
         write_json(path, {"index": index, "section": SECTION_ORDER[index // 2],
-                         "text": " ".join(s["text"] for s in data["shots"]), "shots": data["shots"]})
+                         "text": " ".join(s["text"] for s in data["shots"]), "shots": data["shots"], "local": local})
 
     retry_missing(range(len(SECTION_TASKS)), prepare, stop)
     result = [load_json(chapter_path(i)) for i in range(len(SECTION_TASKS))]
@@ -267,7 +305,7 @@ def add_archive_footage(output: Path, shots: list[dict], topic: str, positions: 
     return accepted
 
 
-def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, day: dt.date) -> None:
+def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, day: dt.date, evening_pilot: bool = False) -> None:
     from . import narration, tts
     from .images import _download
 
@@ -276,7 +314,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
     history = [entry for path in Path("long").glob("*/20*.json") if (entry := load_json(path))]
     used = {entry["topic"] for entry in history if entry.get("topic")}
     used.update(row.get("topic_en", "") for row in load_json(Path("used_topics.json"), default=[]))
-    article = source_article(output, used)
+    article = source_article(output, used, evening_pilot=evening_pilot)
     chapters = make_chapters(article, output, stop)
     shots = [shot for chapter in chapters for shot in chapter["shots"]]
     indexes = range(len(shots))
@@ -317,7 +355,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             {"index": i, "text": text_for_voice(shot)}
             for i, shot in enumerate(chapters[chapter_index]["shots"], start=start)
         ]}
-        narration.direct(board, folder)
+        narration.direct(board, folder, local_only=evening_pilot or any(chapter.get("local") for chapter in chapters))
 
     retry_missing(range(len(chapters)), plan_chapter, stop)
     direction = {scene["index"]: scene for i in range(len(chapters))
@@ -339,7 +377,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
         path = output / f"illustration-{index:03d}.jpg"
         if path.exists():
             return
-        with _download(f"{shots[index]['prompt']}, horizontal 16:9 documentary reconstruction, clean image", 424242 + index) as image:
+        with provider_timeout(22), _download(f"{shots[index]['prompt']}, horizontal 16:9 documentary reconstruction, clean image", 424242 + index) as image:
             temporary = path.with_suffix(".tmp")
             ImageOps.fit(image.convert("RGB"), SIZE).save(temporary, format="JPEG", quality=92)
             temporary.replace(path)
@@ -423,15 +461,24 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
         ffmpeg("-ss", "5", "-i", str(video), "-frames:v", "1", str(preview))
     headline = " ".join(load_json(output / "chapter-00.json")["shots"][0]["caption"].split()[:3])
     make_preview(preview, headline, output / "thumbnail.jpg")
+    references = [article["url"]]
+    if any(chapter.get("local") for chapter in chapters):
+        source = load_json(output / "script-source-ru.json")
+        references.append(f"Фрагменты статьи «{source['title']}», авторы Википедии, CC BY-SA 4.0 · {source['url']} · https://creativecommons.org/licenses/by-sa/4.0/")
     write_json(output / "episode.json", {"topic": article["title"], "headline": headline,
-                                         "music": music_title, "references": [article["url"]], "credits": [item for item, _ in available],
+                                         "music": music_title, "references": references, "credits": [item for item, _ in available],
                                          "media_hashes": sorted(previous_bytes - {digest for entry in history for digest in entry.get("media_hashes", [])})})
 
 
-def deliver(output: Path, day: dt.date) -> None:
+def deliver(output: Path, day: dt.date, *, evening_pilot: bool = False) -> None:
     from . import cover, upload
     when = dt.datetime.combine(day, dt.time(17, 45), MOSCOW).astimezone(dt.timezone.utc)
-    if dt.datetime.now(dt.timezone.utc) >= when:
+    now = dt.datetime.now(dt.timezone.utc)
+    if evening_pilot:
+        when = max(when, (now + dt.timedelta(minutes=10)).replace(second=0, microsecond=0))
+        if when.astimezone(MOSCOW).date() != day:
+            raise RuntimeError("Окно вечернего пилота уже завершилось")
+    if now >= when:
         raise RuntimeError("Время публикации в 17:45 МСК прошло")
     episode = load_json(output / "episode.json")
     references = "\n".join(episode["references"])
@@ -456,7 +503,7 @@ def deliver(output: Path, day: dt.date) -> None:
     status = item["status"]
     if status["privacyStatus"] != "private" or dt.datetime.fromisoformat(status["publishAt"]) != when:
         raise RuntimeError("YouTube не подтвердил отложенный выпуск")
-    log.info("Ночные дела запланированы на 17:45 МСК: %s", result["url"])
+    log.info("Ночные дела запланированы на %s МСК: %s", when.astimezone(MOSCOW).strftime("%H:%M"), result["url"])
     log.info("Превью: %s", cover.set_thumbnail(result["video_id"], output / "thumbnail.jpg"))
 
 
@@ -466,16 +513,17 @@ def main():
     parser.add_argument("date", type=dt.date.fromisoformat)
     parser.add_argument("output", type=Path)
     parser.add_argument("--materials", type=Path)
+    parser.add_argument("--evening-pilot", action="store_true")
     args = parser.parse_args()
     setup_logging()
     if args.mode == "gate":
         print("true" if uploaded_shorts(load_json(Path("publish_log.json")), args.date) else "false")
     elif args.mode == "render":
         now = dt.datetime.now(dt.timezone.utc)
-        release = dt.datetime.combine(args.date, dt.time(17, 45), MOSCOW)
-        render(args.output, min(release - dt.timedelta(minutes=20), now + dt.timedelta(hours=4)), args.materials, day=args.date)
+        release = dt.datetime.combine(args.date, dt.time(23, 55) if args.evening_pilot else dt.time(17, 45), MOSCOW)
+        render(args.output, min(release - dt.timedelta(minutes=20), now + dt.timedelta(hours=4)), args.materials, day=args.date, evening_pilot=args.evening_pilot)
     else:
-        deliver(args.output, args.date)
+        deliver(args.output, args.date, evening_pilot=args.evening_pilot)
 
 
 if __name__ == "__main__":
