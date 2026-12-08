@@ -19,6 +19,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
           python - <<'PY'
+          import time
           from src.upload import get_youtube_client
           client = get_youtube_client()
           video_id = "-J3l1CX8Cuo"
@@ -28,9 +29,16 @@ jobs:
           fields = ("description", "tags", "categoryId", "defaultLanguage", "defaultAudioLanguage")
           body = {key: snippet[key] for key in fields if key in snippet}
           body["title"] = title
-          client.videos().update(part="snippet", body={"id": video_id, "snippet": body}).execute()
-          [updated] = client.videos().list(part="snippet,status", id=video_id).execute()["items"]
-          assert updated["snippet"]["title"] == title
+          if snippet["title"] != title:
+              result = client.videos().update(part="snippet", body={"id": video_id, "snippet": body}).execute()
+              assert result["snippet"]["title"] == title, result["snippet"]["title"]
+          for attempt in range(10):
+              [updated] = client.videos().list(part="snippet,status", id=video_id).execute()["items"]
+              if updated["snippet"]["title"] == title:
+                  break
+              time.sleep(3)
+          else:
+              raise RuntimeError(f"YouTube всё ещё возвращает {updated['snippet']['title']!r}")
           assert all(updated["snippet"].get(k) == snippet.get(k) for k in fields)
           for key in ("privacyStatus", "publishAt"):
               assert updated["status"].get(key) == original["status"].get(key)
