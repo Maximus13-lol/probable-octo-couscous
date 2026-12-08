@@ -1441,5 +1441,25 @@
     "manual": true,
     "publish_at": "2026-12-07T16:25:00Z",
     "slot_date": "2026-12-07"
+  },
+  {
+    "date": "2026-12-08",
+    "run_id": "20261207_233959",
+    "video_id": "gnCegpAbNW8",
+    "url": "https://youtube.com/shorts/gnCegpAbNW8",
+    "title": "Дело №38: Тайна космического сигнала 1977 года #Shorts",
+    "topic": "Таинственный сигнал «Wow!» 1977 года из созвездия Стрельца",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "YouTube ещё обрабатывает Shorts, обложка сохранена в cover.jpg",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 38,
+    "question": "Какая из трёх версий кажется вам наиболее убедительной?",
+    "manual": false,
+    "publish_at": "2026-12-08T15:25:00Z",
+    "slot_date": "2026-12-08"
   }
 ]
