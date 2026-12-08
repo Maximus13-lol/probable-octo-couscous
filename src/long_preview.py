@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import unicodedata
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
@@ -52,8 +53,14 @@ def _backdrop(source: Path, subject: Path | None) -> Image.Image:
     return Image.composite(Image.new("RGB", SIZE, DARK), background, shade.resize(SIZE))
 
 
+def remove_stress(text: str) -> str:
+    decomposed = unicodedata.normalize("NFD", text)
+    return unicodedata.normalize("NFC", decomposed.translate({0x0300: None, 0x0301: None}))
+
+
 def make_preview(source: Path, headline: str, output: Path, *, subject: Path | None = None) -> Path:
     """Сохраняет JPEG. Subject — необязательный редакторский выбор главного кадра."""
+    headline = remove_stress(headline)
     if not headline.strip():
         raise ValueError("Нужен заголовок превью")
     image = _backdrop(source, subject)
