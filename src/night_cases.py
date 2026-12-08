@@ -11,14 +11,15 @@ import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageOps
 
 from . import gemini, long_dossier, quality
 from .long_pilot import SECTION_ORDER, ffmpeg, validate_editorial
 from .long_preview import SIZE, make_preview, remove_stress
 from .night_cases_music import mix_music
+from .night_motion import create_graphic, motion_filter
 from .night_cases_script import generate_chapter, local_chapters, provider_timeout, russian_source
-from .utils import ROOT, find_font, load_json, log, setup_logging
+from .utils import ROOT, load_json, log, setup_logging
 
 MOSCOW = ZoneInfo("Europe/Moscow")
 SECTION_TASKS = (
@@ -186,42 +187,32 @@ def unique_materials(materials: list[dict], folder: Path) -> list[dict]:
     return result
 
 
-def make_card(shot: dict, index: int, path: Path) -> None:
-    colors = [("#101923", "#edd899"), ("#252120", "#f0ac86"), ("#122520", "#b4e2c4")]
-    bg, accent = colors[index % len(colors)]
-    image = Image.new("RGB", SIZE, bg)
-    draw = ImageDraw.Draw(image)
-    draw.line((85, 165, 1195, 165), fill=accent, width=3)
-    font = ImageFont.truetype(find_font(), 64)
-    small = ImageFont.truetype(find_font(), 28)
-    draw.text((85, 115), "НОЧНЫЕ ДЕЛА", fill=accent, font=small)
-    draw.text((1195, 600), f"{index + 1:02d}", fill=accent, font=small, anchor="ra")
-    lines = [""]
-    for word in shot["caption"].split():
-        candidate = " ".join(filter(None, (lines[-1], word)))
-        if lines[-1] and draw.textlength(candidate, font=font) > 1010:
-            lines.append(word)
-        else:
-            lines[-1] = candidate
-    draw.multiline_text((85, 340), "\n".join(lines), fill="#ffffff", font=font, anchor="lm", spacing=16)
-    image.save(path, quality=92)
-
-
 def duration(path: Path) -> float:
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                          "-of", "csv=p=0", str(path)], text=True))
 
 
-def render_clip(visual: Path, voice: Path, output: Path, *, moving: bool, tempo: float) -> None:
+def render_clip(visual: Path, voice: Path, output: Path, *, moving: bool, tempo: float,
+                index: int = 0, cue: Path | None = None) -> None:
     temporary = output.with_suffix(".tmp.mp4")
     length = duration(voice) / tempo
-    vf = "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=25"
-    still_args = ["-loop", "1", "-framerate", "25"] if not moving else []
-    # Footage keeps its own motion. Its last frame fills any remaining narration.
+    inputs = ["-i", str(visual), "-i", str(voice)]
     if moving:
-        vf += f",tpad=stop_mode=clone:stop_duration={length:.3f}"
-    ffmpeg(*still_args, "-i", str(visual), "-i", str(voice), "-map", "0:v:0", "-map", "1:a:0",
-           "-vf", vf, "-af", f"atempo={tempo:.4f},apad", "-t", f"{length:.3f}",
+        vf = ("scale=1280:720:force_original_aspect_ratio=decrease,"
+              "pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=25,"
+              f"tpad=stop_mode=clone:stop_duration={length:.3f}")
+    else:
+        vf = motion_filter(length, index)
+    if cue:
+        reveal = min(1.7, length * 0.21)
+        filters = (f"[0:v]{vf}[scene];[2:v]format=rgba,fade=t=in:st={reveal:.3f}:"
+                   "d=0.36:alpha=1[cue];[scene][cue]overlay=format=yuv420[video]")
+        inputs += ["-loop", "1", "-framerate", "25", "-i", str(cue)]
+        video_args = ["-filter_complex_threads", "1", "-filter_complex", filters, "-map", "[video]"]
+    else:
+        video_args = ["-filter_threads", "1", "-vf", vf, "-map", "0:v:0"]
+    ffmpeg(*inputs, *video_args, "-map", "1:a:0",
+           "-af", f"atempo={tempo:.4f},apad", "-t", f"{length:.3f}",
            "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-ar", "48000", "-ac", "2", str(temporary))
     temporary.replace(output)
@@ -265,7 +256,7 @@ def add_archive_footage(output: Path, shots: list[dict], topic: str, positions: 
         return accepted
     folder = output / "footage"
     folder.mkdir(exist_ok=True)
-    occupied = set(positions) | {i for i in range(len(shots)) if (output / f"clip-{i:03d}.mp4").exists()}
+    occupied = set(positions) | {i for i in range(len(shots)) if (output / f"motion-clip-{i:03d}.mp4").exists()}
     pending = []
     for attempt in range(2):
         if dt.datetime.now(dt.timezone.utc) >= search_until:
@@ -305,13 +296,17 @@ def add_archive_footage(output: Path, shots: list[dict], topic: str, positions: 
     return accepted
 
 
-def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, day: dt.date, evening_pilot: bool = False) -> None:
+def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, day: dt.date, evening_pilot: bool = False, revision: bool = False) -> None:
     from . import narration, tts
     from .images import _download
 
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    history = [entry for path in Path("long").glob("*/20*.json") if (entry := load_json(path))]
+    current_receipt = Path(f"long/night-cases/{day}.json")
+    history = [
+        entry for path in Path("long").glob("*/20*.json")
+        if (not revision or path != current_receipt) and (entry := load_json(path))
+    ]
     used = {entry["topic"] for entry in history if entry.get("topic")}
     used.update(row.get("topic_en", "") for row in load_json(Path("used_topics.json"), default=[]))
     article = source_article(output, used, evening_pilot=evening_pilot)
@@ -337,7 +332,9 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             used_bytes.add(digest)
     previous_bytes = set(used_bytes)
     positions = {((i + 1) * len(shots)) // (len(available) + 1): asset for i, asset in enumerate(available)}
-    illustr = [i for i in indexes if i not in positions and i % 5 == 0]
+    illustr = [i for i in indexes if i not in positions and i % 3 == 0]
+    if revision:
+        illustr = [i for i in indexes if i not in positions and (output / f"illustration-{i:03d}.jpg").is_file()]
 
     def voice_path(index):
         return output / f"voice-{index:03d}.mp3"
@@ -399,7 +396,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
         try:
             illustrate(index)
         except (OSError, RuntimeError, ValueError) as exc:
-            log.warning("Иллюстрация %d заменена собственной схемой: %s", index, exc)
+            log.warning("Иллюстрация %d заменена локальной анимацией: %s", index, exc)
 
     for index in illustr:
         path = output / f"illustration-{index:03d}.jpg"
@@ -421,7 +418,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
         raise ValueError(f"Длительность озвучки {total_speech:.0f} с не попадает в 15–25 минут")
 
     def clip_path(index):
-        return output / f"clip-{index:03d}.mp4"
+        return output / f"motion-clip-{index:03d}.mp4"
 
     def make_clip(index):
         clip = clip_path(index)
@@ -432,7 +429,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             visual = parent / (item.get("video") or item["image"])
             moving = "video" in item
             try:
-                render_clip(visual, voice_path(index), clip, moving=moving, tempo=tempo)
+                render_clip(visual, voice_path(index), clip, moving=moving, tempo=tempo, index=index)
                 return
             except subprocess.SubprocessError as exc:
                 marker = output / f"material-{index:03d}.retry"
@@ -441,10 +438,12 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
                     raise
                 log.warning("Материал %d заменён после повторной ошибки: %s", index, exc)
         visual = output / f"illustration-{index:03d}.jpg"
+        cue = None
         if not visual.exists():
-            visual = output / f"card-{index:03d}.jpg"
-            make_card(shots[index], index, visual)
-        render_clip(visual, voice_path(index), clip, moving=False, tempo=tempo)
+            visual = output / f"graphic-{index:03d}.jpg"
+            cue = output / f"graphic-cue-{index:03d}.png"
+            create_graphic(shots[index], index, visual, cue)
+        render_clip(visual, voice_path(index), clip, moving=False, tempo=tempo, index=index, cue=cue)
 
     retry_missing(indexes, make_clip, stop)
     intro = render_silent_intro(output)
@@ -516,6 +515,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--materials", type=Path)
     parser.add_argument("--evening-pilot", action="store_true")
+    parser.add_argument("--revision", action="store_true")
     args = parser.parse_args()
     setup_logging()
     if args.mode == "gate":
@@ -523,7 +523,11 @@ def main():
     elif args.mode == "render":
         now = dt.datetime.now(dt.timezone.utc)
         release = dt.datetime.combine(args.date, dt.time(23, 55) if args.evening_pilot else dt.time(17, 45), MOSCOW)
-        render(args.output, min(release - dt.timedelta(minutes=20), now + dt.timedelta(hours=4)), args.materials, day=args.date, evening_pilot=args.evening_pilot)
+        stop = now + dt.timedelta(hours=4)
+        if not args.revision:
+            stop = min(release - dt.timedelta(minutes=20), stop)
+        render(args.output, stop, args.materials, day=args.date, evening_pilot=args.evening_pilot,
+               revision=args.revision)
     else:
         deliver(args.output, args.date, evening_pilot=args.evening_pilot)
 
