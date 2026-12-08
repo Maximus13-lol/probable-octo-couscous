@@ -17,9 +17,13 @@ on:
         description: "Пилот сегодня вечером, если время 17:45 уже прошло"
         type: boolean
         default: false
+      revision_date:
+        description: "Перемонтировать сохранённый пилот за дату ГГГГ-ММ-ДД для просмотра"
+        type: string
+        required: false
 
 concurrency:
-  group: ${{ inputs.evening_pilot && 'night-cases-evening-pilot' || 'night-cases' }}
+  group: ${{ inputs.revision_date != '' && 'night-cases-revision' || inputs.evening_pilot && 'night-cases-evening-pilot' || 'night-cases' }}
   cancel-in-progress: false
 
 permissions:
@@ -33,7 +37,8 @@ jobs:
     env:
       EVENING_PILOT: ${{ inputs.evening_pilot || false }}
       RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
-      PUBLISH: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
+      REVISION_DATE: ${{ inputs.revision_date }}
+      PUBLISH: ${{ inputs.revision_date == '' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -47,6 +52,12 @@ jobs:
       - name: Убедиться, что оба Shorts успешно загружены
         id: gate
         run: |
+          if [[ -n "$REVISION_DATE" ]]; then
+            [[ "$REVISION_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+            jq -e '.state == "uploaded"' "long/night-cases/$REVISION_DATE.json" >/dev/null
+            echo "date=$REVISION_DATE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           day=$(TZ=Europe/Moscow date +%F)
           hour=$(TZ=Europe/Moscow date +%H%M)
           if [[ -e "long/night-cases/$day.json" || ( "$EVENING_PILOT" != true && "$hour" > 1724 ) ]]; then exit 0; fi
@@ -63,8 +74,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: output/night-cases/${{ steps.gate.outputs.date }}
-          key: night-cases-${{ inputs.evening_pilot && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: night-cases-${{ inputs.evening_pilot && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-
+          key: night-cases-${{ (inputs.evening_pilot || inputs.revision_date != '') && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: night-cases-${{ (inputs.evening_pilot || inputs.revision_date != '') && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-
 
       - name: Кэш моделей Vosk и распознавания
         if: steps.gate.outputs.date != ''
@@ -86,7 +97,7 @@ jobs:
           python -m pip install --retries 5 --timeout 60 -r requirements.txt
 
       - name: Подготовить запасной голос автора
-        if: steps.gate.outputs.date != ''
+        if: steps.gate.outputs.date != '' && env.REVISION_DATE == ''
         continue-on-error: true
         timeout-minutes: 15
         env:
@@ -112,6 +123,11 @@ jobs:
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
         run: |
           args=()
+          if [[ -n "$REVISION_DATE" ]]; then
+            test -f "output/night-cases/$DAY/chapter-07.json"
+            test -f "output/night-cases/$DAY/article.json"
+            args+=(--revision)
+          fi
           if [[ "$EVENING_PILOT" == true ]]; then args+=(--evening-pilot); fi
           if [[ -f "assets/night-cases/$DAY/materials.json" ]]; then
             args+=(--materials "assets/night-cases/$DAY/materials.json")
@@ -119,7 +135,7 @@ jobs:
           python -m src.night_cases render "$DAY" "output/night-cases/$DAY" "${args[@]}"
 
       - name: Сохранить готовые части для следующей попытки
-        if: always() && steps.gate.outputs.date != '' && hashFiles('output/night-cases/**/article.json') != ''
+        if: always() && steps.gate.outputs.date != '' && env.REVISION_DATE == '' && hashFiles('output/night-cases/**/article.json') != ''
         uses: actions/cache/save@v4
         with:
           path: output/night-cases/${{ steps.gate.outputs.date }}
@@ -184,7 +200,7 @@ jobs:
         if: always() && steps.gate.outputs.date != ''
         uses: actions/upload-artifact@v4
         with:
-          name: night-cases-${{ steps.gate.outputs.date }}
+          name: night-cases-${{ steps.gate.outputs.date }}${{ inputs.revision_date != '' && '-revised' || '' }}
           path: |
             output/night-cases/*/night-cases.mp4
             output/night-cases/*/thumbnail.jpg
