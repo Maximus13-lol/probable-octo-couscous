@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from . import gemini, long_dossier, quality
 from .long_pilot import SECTION_ORDER, ffmpeg, validate_editorial
-from .long_preview import SIZE, make_preview
+from .long_preview import SIZE, make_preview, remove_stress
 from .night_cases_music import mix_music
 from .night_cases_script import generate_chapter, local_chapters, provider_timeout, russian_source
 from .utils import ROOT, find_font, load_json, log, setup_logging
@@ -459,7 +459,9 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
     preview = next((output / item["image"] for item in archive), None) or output / "preview-frame.jpg"
     if not preview.exists():
         ffmpeg("-ss", "5", "-i", str(video), "-frames:v", "1", str(preview))
-    headline = " ".join(load_json(output / "chapter-00.json")["shots"][0]["caption"].split()[:3])
+    first_caption = load_json(output / "chapter-00.json")["shots"][0]["caption"]
+    source = load_json(output / "script-source-ru.json")
+    headline = remove_stress((source["title"] if chapters[0].get("local") and source else first_caption).strip())
     make_preview(preview, headline, output / "thumbnail.jpg")
     references = [article["url"]]
     if any(chapter.get("local") for chapter in chapters):
@@ -489,7 +491,7 @@ def deliver(output: Path, day: dt.date, *, evening_pilot: bool = False) -> None:
     description = description.replace("<", "‹").replace(">", "›")
     if len(description.encode()) > 4900:
         raise ValueError("Атрибуция материалов не помещается в описание")
-    metadata = {"title": f"Ночные дела: {episode['headline']}"[:100], "description": description,
+    metadata = {"title": remove_stress(f"Ночные дела: {episode['headline']}")[:100], "description": description,
                 "tags": ["Ночные дела", "Папка №13", "история"], "category_id": "27",
                 "language": "ru", "made_for_kids": False, "privacy_status": "private",
                 "publish_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"), "contains_synthetic_media": True,
