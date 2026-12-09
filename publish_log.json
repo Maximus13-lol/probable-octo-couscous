@@ -1481,5 +1481,25 @@
     "manual": false,
     "publish_at": "2026-12-08T05:40:00Z",
     "slot_date": "2026-12-08"
+  },
+  {
+    "date": "2026-12-09",
+    "run_id": "20261208_235616",
+    "video_id": "Rinr7Xvlhb4",
+    "url": "https://youtube.com/shorts/Rinr7Xvlhb4",
+    "title": "Правда или миф: Тайна Терракотовой армии: живые люди в глине? #Shorts",
+    "topic": "Император Ши Хуанди создал Терракотовую армию из реальных живых людей, замусорованных живьем в глину",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "Какая тайна древнего Китая удивляет вас больше всего?",
+    "manual": false,
+    "publish_at": "2026-12-09T05:50:00Z",
+    "slot_date": "2026-12-09"
   }
 ]
