@@ -1501,5 +1501,25 @@
     "manual": false,
     "publish_at": "2026-12-09T05:50:00Z",
     "slot_date": "2026-12-09"
+  },
+  {
+    "date": "2026-12-09",
+    "run_id": "20261208_235550",
+    "video_id": "uC9pDnvomug",
+    "url": "https://youtube.com/shorts/uC9pDnvomug",
+    "title": "Дело №39: Луна — космическая ловушка для душ? #Shorts",
+    "topic": "Гипотеза о том, что Луна может собирать человеческие души",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 39,
+    "question": "Как вы считаете, почему ученые так боялись привезти что-то живое с Луны?",
+    "manual": false,
+    "publish_at": "2026-12-09T15:25:00Z",
+    "slot_date": "2026-12-09"
   }
 ]
