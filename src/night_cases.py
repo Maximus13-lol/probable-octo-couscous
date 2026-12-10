@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import datetime as dt
 import hashlib
 import json
@@ -18,6 +19,7 @@ from .long_pilot import SECTION_ORDER, ffmpeg, validate_editorial
 from .long_preview import SIZE, make_preview, remove_stress
 from .night_cases_music import mix_music
 from .night_motion import create_graphic, motion_filter
+from .night_edit import choose_graphics, opening_revisions, visual_facts
 from .night_cases_script import generate_chapter, local_chapters, provider_timeout, russian_source
 from .utils import ROOT, load_json, log, setup_logging
 
@@ -28,6 +30,7 @@ SECTION_TASKS = (
     "Разбери собранные свидетельства", "Сопоставь версии",
     "Расскажи, что подтвердилось позже", "Отдели установленное от неизвестного",
 )
+EDITORIAL = load_json(ROOT / "config/night-editorial.json")
 LICENSE = re.compile(r"(?:public domain(?: mark)?|pd|cc0(?:[ -]1\.0)?|cc[ -]by[ -]\d\.\d)", re.I)
 
 
@@ -127,7 +130,7 @@ def make_chapters(article: dict, output: Path, stop: dt.datetime) -> list[dict]:
 
         context = "\n".join(f"{row['index'] + 1}: {row['text']}" for row in previous)
         prompt = f"""Сценарий документальной рубрики «Ночные дела». Глава {index + 1} из 8.
-Задача: {SECTION_TASKS[index]}. Русский живой рассказ без приветствия, названия канала, выдумок и повторов.
+Задача: {SECTION_TASKS[index]}. {EDITORIAL["script_notes"]} Русский живой рассказ без приветствия, названия канала, выдумок и повторов.
 Используй только факты из справки; отмечай версии. Выдай 10–14 коротких кадров. В каждом кадре 19–35 слов речи,
 короткая конкретная подпись до семи слов и разный английский prompt для горизонтальной документальной иллюстрации.
 Всего речи 345–420 слов, стремись к 370. JSON: {{"shots":[{{"text":"...", "caption":"...", "prompt":"..."}}]}}.
@@ -193,9 +196,9 @@ def duration(path: Path) -> float:
 
 
 def render_clip(visual: Path, voice: Path, output: Path, *, moving: bool, tempo: float,
-                index: int = 0, cue: Path | None = None) -> None:
+                index: int = 0, cue: Path | None = None, minimum_length: float = 0) -> None:
     temporary = output.with_suffix(".tmp.mp4")
-    length = duration(voice) / tempo
+    length = max(minimum_length, duration(voice) / tempo)
     inputs = ["-i", str(visual), "-i", str(voice)]
     if moving:
         vf = ("scale=1280:720:force_original_aspect_ratio=decrease,"
@@ -256,7 +259,7 @@ def add_archive_footage(output: Path, shots: list[dict], topic: str, positions: 
         return accepted
     folder = output / "footage"
     folder.mkdir(exist_ok=True)
-    occupied = set(positions) | {i for i in range(len(shots)) if (output / f"motion-clip-{i:03d}.mp4").exists()}
+    occupied = set(positions) | {i for i in range(len(shots)) if (output / f"editorial-clip-{i:03d}.mp4").exists()}
     pending = []
     for attempt in range(2):
         if dt.datetime.now(dt.timezone.utc) >= search_until:
@@ -304,14 +307,31 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
     output.mkdir(parents=True, exist_ok=True)
     current_receipt = Path(f"long/night-cases/{day}.json")
     history = [
-        entry for path in Path("long").glob("*/20*.json")
+        entry for path in sorted(Path("long").glob("*/20*.json"))
         if (not revision or path != current_receipt) and (entry := load_json(path))
     ]
     used = {entry["topic"] for entry in history if entry.get("topic")}
     used.update(row.get("topic_en", "") for row in load_json(Path("used_topics.json"), default=[]))
     article = source_article(output, used, evening_pilot=evening_pilot)
     chapters = make_chapters(article, output, stop)
-    shots = [shot for chapter in chapters for shot in chapter["shots"]]
+    shots = [dict(shot) for chapter in chapters for shot in chapter["shots"]]
+    revised_lines = opening_revisions(shots[:len(chapters[0]["shots"])], article["title"], EDITORIAL)
+    for index, wording in revised_lines.items():
+        shots[index].update(text=wording, caption="Тайна экспедиции")
+    bridge_at = len(chapters[0]["shots"])
+    extras = {}
+    if article["title"] == EDITORIAL["franklin"]["topic"]:
+        extras[len(shots)] = ("chapter", bridge_at)
+        shots.append({"text": EDITORIAL["franklin"]["bridge"], "caption": "Зачем искали проход"})
+    previous_episode = next((entry for entry in reversed(history) if entry.get("url") and entry.get("topic") != article["title"]), None)
+    if previous_episode:
+        followup = ("Тайна рукописи Войнича" if previous_episode["topic"] == "Voynich manuscript"
+                    else remove_stress(previous_episode.get("title", "")).partition(": ")[2])
+        extras[len(shots)] = ("outro", None)
+        invitation = "Если вам понравилось это расследование, посмотрите ещё один выпуск «Ночных дел»."
+        if followup:
+            invitation += f" Следующее дело — {followup}."
+        shots.append({"text": invitation, "caption": followup or "Смотрите следующее расследование"})
     indexes = range(len(shots))
     archive_path = output / "archive.json"
     if not archive_path.exists():
@@ -331,13 +351,22 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             used_sources.add(item["source_url"])
             used_bytes.add(digest)
     previous_bytes = set(used_bytes)
-    positions = {((i + 1) * len(shots)) // (len(available) + 1): asset for i, asset in enumerate(available)}
-    illustr = [i for i in indexes if i not in positions and i % 3 == 0]
+    positions = {}
+    original_count = len(shots) - len(extras)
+    visual_slots = [i for i in range(1, original_count) if not visual_facts(shots[i]["text"])[0] and i not in revised_lines]
+    for i, asset in enumerate(available[:len(visual_slots)]):
+        # Break up the opening with archive material, then spread other sources through the episode.
+        offset = min(i * 2, len(visual_slots) - 1) if i < 3 else 5 + (i - 3) * max(1, len(visual_slots) - 5) // max(1, len(available) - 3)
+        slot = next((j for j in visual_slots[min(offset, len(visual_slots) - 1):] if j not in positions), None)
+        if slot is not None:
+            positions[slot] = asset
+    illustr = [i for i in indexes if i not in positions and i not in extras and i not in revised_lines and i % 3 == 0]
     if revision:
-        illustr = [i for i in indexes if i not in positions and (output / f"illustration-{i:03d}.jpg").is_file()]
+        illustr = [i for i in indexes if i not in positions and i not in extras and i not in revised_lines and (output / f"illustration-{i:03d}.jpg").is_file()]
 
     def voice_path(index):
-        return output / f"voice-{index:03d}.mp3"
+        prefix = "editorial-voice" if index in revised_lines or index in extras else "voice"
+        return output / f"{prefix}-{index:03d}.mp3"
 
     def text_for_voice(shot):
         return re.sub(r"\bпапка\s*(?:номер|№)?\s*(?:13|тринадцать)\b", "", shot["text"], flags=re.I)
@@ -358,11 +387,19 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
     direction = {scene["index"]: scene for i in range(len(chapters))
                  for scene in load_json(output / f"direction-{i:02d}" / "narration.json")["scenes"]}
 
+    changed = [*revised_lines, *extras]
+    if changed:
+        folder = output / "editorial-direction"
+        if not (folder / "narration.json").is_file():
+            narration.direct({"scenes": [{"index": i, "text": text_for_voice(shots[i])} for i in changed]},
+                             folder, local_only=True)
+        direction.update({row["index"]: row for row in load_json(folder / "narration.json")["scenes"]})
+
     def make_voice(index):
         path = voice_path(index)
         if path.exists():
             return
-        folder = output / f"speech-{index:03d}"
+        folder = output / voice_path(index).stem.replace("voice-", "speech-")
         folder.mkdir(exist_ok=True)
         voice, = tts.synthesize([direction[index]], folder, local_first=True)
         source = Path(voice["path"])
@@ -408,9 +445,15 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             else:
                 previous_bytes.add(digest)
 
-    automatic = add_archive_footage(output, shots, article["title"], positions, used_sources,
+    automatic = add_archive_footage(output, shots[:original_count], article["title"], positions, used_sources,
                                     previous_bytes, stop)
     available.extend((item, output) for item in automatic)
+
+    history_counts = Counter()
+    for entry in history[-5:]:
+        history_counts.update(entry.get("graphic_counts", {}))
+    graphics = choose_graphics(shots, set(positions) | {i for i in illustr if (output / f"illustration-{i:03d}.jpg").exists()}, EDITORIAL, history_counts)
+    graphics.update({i: kind for i, (kind, _) in extras.items()})
 
     total_speech = sum(duration(voice_path(i)) for i in indexes)
     tempo = min(1.0, max(0.94, total_speech / 920)) if total_speech < 920 else max(1.0, total_speech / 1450)
@@ -418,13 +461,14 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
         raise ValueError(f"Длительность озвучки {total_speech:.0f} с не попадает в 15–25 минут")
 
     def clip_path(index):
-        return output / f"motion-clip-{index:03d}.mp4"
+        return output / f"editorial-clip-{index:03d}.mp4"
 
     def make_clip(index):
         clip = clip_path(index)
         if clip.exists():
             return
-        if index in positions:
+        style = graphics.get(index)
+        if index in positions and style != "distance":
             item, parent = positions[index]
             visual = parent / (item.get("video") or item["image"])
             moving = "video" in item
@@ -439,16 +483,37 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
                 log.warning("Материал %d заменён после повторной ошибки: %s", index, exc)
         visual = output / f"illustration-{index:03d}.jpg"
         cue = None
-        if not visual.exists():
+        if style == "distance" or index in extras or index in revised_lines or not visual.exists():
             visual = output / f"graphic-{index:03d}.jpg"
             cue = output / f"graphic-cue-{index:03d}.png"
-            create_graphic(shots[index], index, visual, cue)
-        render_clip(visual, voice_path(index), clip, moving=False, tempo=tempo, index=index, cue=cue)
+            create_graphic(shots[index], index, visual, cue, style=style or "evidence")
+        render_clip(visual, voice_path(index), clip, moving=False, tempo=tempo, index=index, cue=cue, minimum_length=12 if style == "outro" else 0)
 
     retry_missing(indexes, make_clip, stop)
     intro = render_silent_intro(output)
     concat = output / "clips.txt"
-    concat.write_text("".join(f"file '{p.name}'\n" for p in (intro, *(clip_path(i) for i in indexes))))
+    edit_order = [i for i in indexes if i not in extras]
+    for index, (_, before) in extras.items():
+        if before is None:
+            edit_order.append(index)
+        else:
+            edit_order.insert(edit_order.index(before), index)
+    timestamp = duration(intro)
+    review = []
+    for index in edit_order:
+        distances, years = visual_facts(shots[index]["text"])
+        if distances and graphics.get(index) != "distance":
+            raise ValueError(f"Сцена {index}: шкала расстояния должна сохранять единицы")
+        review.append({"index": index, "start_seconds": round(timestamp, 2),
+                       "graphic": graphics.get(index), "caption": shots[index]["caption"],
+                       "measurements": distances, "years": years})
+        timestamp += duration(clip_path(index))
+    write_json(output / "editorial-review.json", {
+        "graphic_counts": dict(Counter(graphics.values())), "revised_opening": list(revised_lines),
+        "scenes": review,
+        "feedback": EDITORIAL["feedback"],
+    })
+    concat.write_text("".join(f"file '{p.name}'\n" for p in (intro, *(clip_path(i) for i in edit_order))))
     video = output / "night-cases.mp4"
     ffmpeg("-f", "concat", "-safe", "1", "-i", str(concat), "-c", "copy", "-movflags", "+faststart", str(video))
     video_seconds = duration(video)
@@ -467,7 +532,8 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
         source = load_json(output / "script-source-ru.json")
         references.append(f"Фрагменты статьи «{source['title']}», авторы Википедии, CC BY-SA 4.0 · {source['url']} · https://creativecommons.org/licenses/by-sa/4.0/")
     write_json(output / "episode.json", {"topic": article["title"], "headline": headline,
-                                         "music": music_title, "references": references, "credits": [item for item, _ in available],
+                                         "music": music_title, "graphic_counts": dict(Counter(graphics.values())),
+                                         "next_episode": previous_episode["url"] if previous_episode else None, "references": references, "credits": [item for item, _ in available],
                                          "media_hashes": sorted(previous_bytes - {digest for entry in history for digest in entry.get("media_hashes", [])})})
 
 
@@ -487,6 +553,8 @@ def deliver(output: Path, day: dt.date, *, evening_pilot: bool = False) -> None:
     description = f"Ночные дела · Папка №13\n\nИсточники\n{references}\n\nАрхивные материалы\n{credits}"
     if episode.get("music"):
         description += f"\n\nМузыка · {episode['music']} · CC0 1.0"
+    if episode.get("next_episode"):
+        description += f"\n\nСледующий выпуск · {episode['next_episode']}"
     description = description.replace("<", "‹").replace(">", "›")
     if len(description.encode()) > 4900:
         raise ValueError("Атрибуция материалов не помещается в описание")
@@ -496,7 +564,7 @@ def deliver(output: Path, day: dt.date, *, evening_pilot: bool = False) -> None:
                 "publish_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"), "contains_synthetic_media": True,
                 "paid_promotion": False}
     result = upload.upload(output / "night-cases.mp4", metadata, output)
-    result.update(topic=episode["topic"], url=f"https://www.youtube.com/watch?v={result['video_id']}",
+    result.update(topic=episode["topic"], graphic_counts=episode.get("graphic_counts", {}), url=f"https://www.youtube.com/watch?v={result['video_id']}",
                   media_sources=[x["source_url"] for x in episode["credits"]], media_hashes=episode["media_hashes"])
     write_json(output / "delivery.json", result)
     client = upload.get_youtube_client()

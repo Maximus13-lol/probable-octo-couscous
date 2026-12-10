@@ -75,7 +75,9 @@ jobs:
         with:
           path: output/night-cases/${{ steps.gate.outputs.date }}
           key: night-cases-${{ (inputs.evening_pilot || inputs.revision_date != '') && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: night-cases-${{ (inputs.evening_pilot || inputs.revision_date != '') && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-
+          restore-keys: |
+            night-cases-${{ (inputs.evening_pilot || inputs.revision_date != '') && 'pilot-v1' || 'v1' }}-${{ steps.gate.outputs.date }}-
+            ${{ inputs.revision_date != '' && format('night-cases-v1-{0}-', steps.gate.outputs.date) || '' }}
 
       - name: Кэш моделей Vosk и распознавания
         if: steps.gate.outputs.date != ''
@@ -205,6 +207,7 @@ jobs:
             output/night-cases/*/night-cases.mp4
             output/night-cases/*/thumbnail.jpg
             output/night-cases/*/episode.json
+            output/night-cases/*/editorial-review.json
             output/night-cases/*/delivery.json
             output/night-cases/*/upload_result.json
           if-no-files-found: ignore
