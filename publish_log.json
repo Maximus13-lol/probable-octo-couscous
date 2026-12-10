@@ -1521,5 +1521,25 @@
     "manual": false,
     "publish_at": "2026-12-09T15:25:00Z",
     "slot_date": "2026-12-09"
+  },
+  {
+    "date": "2026-12-10",
+    "run_id": "20261209_234552",
+    "video_id": "onSLLl4nPOw",
+    "url": "https://youtube.com/shorts/onSLLl4nPOw",
+    "title": "Дело №40: Как предки крокодилов пережили гибель динозавров? #Shorts",
+    "topic": "Почему предки крокодилов пережили катастрофу, уничтожившую динозавров",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": 40,
+    "question": "А вы знали, сколько месяцев современный крокодил может прожить без еды?",
+    "manual": false,
+    "publish_at": "2026-12-10T15:25:00Z",
+    "slot_date": "2026-12-10"
   }
 ]
