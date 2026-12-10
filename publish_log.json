@@ -1561,5 +1561,25 @@
     "manual": false,
     "publish_at": "2026-12-10T06:20:00Z",
     "slot_date": "2026-12-10"
+  },
+  {
+    "date": "2026-12-10",
+    "run_id": "20261210_185325",
+    "video_id": "GsZJp2c9Bos",
+    "url": "https://youtube.com/shorts/GsZJp2c9Bos",
+    "title": "Правда или миф: Нашли Несси? #Shorts",
+    "topic": "Лох-несское чудовище было подтверждено современными учеными с помощью ДНК-анализа воды",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "А вы верите в существование подводных монстров?",
+    "manual": false,
+    "publish_at": "2026-12-11T06:15:00Z",
+    "slot_date": "2026-12-11"
   }
 ]
