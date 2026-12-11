@@ -211,3 +211,11 @@ jobs:
             output/night-cases/*/delivery.json
             output/night-cases/*/upload_result.json
           if-no-files-found: ignore
+
+      - name: Сохранить короткий фрагмент для просмотра
+        if: env.REVISION_DATE != '' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-cases-${{ steps.gate.outputs.date }}-sample
+          path: output/night-cases/*/sample.mp4
+          if-no-files-found: error

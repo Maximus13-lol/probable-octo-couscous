@@ -19,7 +19,8 @@ from .long_pilot import SECTION_ORDER, ffmpeg, validate_editorial
 from .long_preview import SIZE, make_preview, remove_stress
 from .night_cases_music import mix_music
 from .night_motion import create_graphic, motion_filter
-from .night_edit import choose_graphics, opening_revisions, visual_facts
+from .night_edit import opening_revisions, visual_facts
+from .night_visuals import archive_matches, frame_photo, visual_plan
 from .night_cases_script import generate_chapter, local_chapters, provider_timeout, russian_source
 from .utils import ROOT, load_json, log, setup_logging
 
@@ -196,16 +197,20 @@ def duration(path: Path) -> float:
 
 
 def render_clip(visual: Path, voice: Path, output: Path, *, moving: bool, tempo: float,
-                index: int = 0, cue: Path | None = None, minimum_length: float = 0) -> None:
+                index: int = 0, cue: Path | None = None, minimum_length: float = 0, photo: bool = False) -> None:
     temporary = output.with_suffix(".tmp.mp4")
     length = max(minimum_length, duration(voice) / tempo)
+    if photo:
+        framed = output.with_suffix(".frame.jpg")
+        frame_photo(visual, framed)
+        visual = framed
     inputs = ["-i", str(visual), "-i", str(voice)]
     if moving:
         vf = ("scale=1280:720:force_original_aspect_ratio=decrease,"
               "pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=25,"
               f"tpad=stop_mode=clone:stop_duration={length:.3f}")
     else:
-        vf = motion_filter(length, index)
+        vf = motion_filter(length, index, framed_photo=photo)
     if cue:
         reveal = min(1.7, length * 0.21)
         filters = (f"[0:v]{vf}[scene];[2:v]format=rgba,fade=t=in:st={reveal:.3f}:"
@@ -259,7 +264,7 @@ def add_archive_footage(output: Path, shots: list[dict], topic: str, positions: 
         return accepted
     folder = output / "footage"
     folder.mkdir(exist_ok=True)
-    occupied = set(positions) | {i for i in range(len(shots)) if (output / f"editorial-clip-{i:03d}.mp4").exists()}
+    occupied = set(positions) | {i for i in range(len(shots)) if (output / f"semantic-clip-{i:03d}.mp4").exists()}
     pending = []
     for attempt in range(2):
         if dt.datetime.now(dt.timezone.utc) >= search_until:
@@ -351,18 +356,18 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             used_sources.add(item["source_url"])
             used_bytes.add(digest)
     previous_bytes = set(used_bytes)
-    positions = {}
     original_count = len(shots) - len(extras)
-    visual_slots = [i for i in range(1, original_count) if not visual_facts(shots[i]["text"])[0] and i not in revised_lines]
-    for i, asset in enumerate(available[:len(visual_slots)]):
-        # Break up the opening with archive material, then spread other sources through the episode.
-        offset = min(i * 2, len(visual_slots) - 1) if i < 3 else 5 + (i - 3) * max(1, len(visual_slots) - 5) // max(1, len(available) - 3)
-        slot = next((j for j in visual_slots[min(offset, len(visual_slots) - 1):] if j not in positions), None)
-        if slot is not None:
-            positions[slot] = asset
-    illustr = [i for i in indexes if i not in positions and i not in extras and i not in revised_lines and i % 3 == 0]
+    reserved = set(revised_lines) | {i for i in indexes if visual_facts(shots[i]["text"])[0]}
+    positions = archive_matches(shots[:original_count], available, reserved)
+    rough_plan = visual_plan(shots, set(positions), EDITORIAL["template_cooldown"], Counter())
+    # Give shots without a matching archive or a useful diagram their own composition first.
+    illustr = [
+        i for i in indexes if i not in extras and i not in revised_lines and i not in reserved
+        and (rough_plan[i] == "excerpt" or (i % 3 == 0 and i not in positions))
+    ]
+    illustr = sorted(illustr, key=lambda i: (rough_plan[i] != "excerpt", i))
     if revision:
-        illustr = [i for i in indexes if i not in positions and i not in extras and i not in revised_lines and (output / f"illustration-{i:03d}.jpg").is_file()]
+        illustr = illustr[:14]
 
     def voice_path(index):
         prefix = "editorial-voice" if index in revised_lines or index in extras else "voice"
@@ -408,12 +413,15 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
         source.replace(path)
 
     def illustrate(index):
-        path = output / f"illustration-{index:03d}.jpg"
+        path = output / f"wide-illustration-{index:03d}.jpg"
         if path.exists():
             return
-        with provider_timeout(22), _download(f"{shots[index]['prompt']}, horizontal 16:9 documentary reconstruction, clean image", 424242 + index) as image:
+        prompt = (f"Historical documentary visual for this specific narration: {shots[index]['text']}. "
+                  f"Art direction: {shots[index]['prompt']}. Wide 16:9 image, keep the full subject away from the borders, "
+                  "no writing, arrows, infographic symbols, or added labels.")
+        with provider_timeout(16), _download(prompt, 424242 + index, size=SIZE) as image:
             temporary = path.with_suffix(".tmp")
-            ImageOps.fit(image.convert("RGB"), SIZE).save(temporary, format="JPEG", quality=92)
+            ImageOps.contain(image.convert("RGB"), SIZE).save(temporary, format="JPEG", quality=92)
             temporary.replace(path)
 
     deferred = []
@@ -427,7 +435,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             deferred.append(index)
 
     retry_missing(indexes, make_voice, stop)
-    for index in deferred:
+    for index in (() if revision else deferred):
         if dt.datetime.now(dt.timezone.utc) >= stop:
             raise TimeoutError("Время этой попытки истекло")
         try:
@@ -436,7 +444,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             log.warning("Иллюстрация %d заменена локальной анимацией: %s", index, exc)
 
     for index in illustr:
-        path = output / f"illustration-{index:03d}.jpg"
+        path = output / f"wide-illustration-{index:03d}.jpg"
         if path.is_file():
             with path.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -445,14 +453,17 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             else:
                 previous_bytes.add(digest)
 
-    automatic = add_archive_footage(output, shots[:original_count], article["title"], positions, used_sources,
+    add_archive_footage(output, shots[:original_count], article["title"], positions, used_sources,
                                     previous_bytes, stop)
-    available.extend((item, output) for item in automatic)
+    available = list(positions.values())
 
     history_counts = Counter()
     for entry in history[-5:]:
         history_counts.update(entry.get("graphic_counts", {}))
-    graphics = choose_graphics(shots, set(positions) | {i for i in illustr if (output / f"illustration-{i:03d}.jpg").exists()}, EDITORIAL, history_counts)
+    graphics = visual_plan(
+        shots, set(positions) | {i for i in illustr if (output / f"wide-illustration-{i:03d}.jpg").exists()},
+        EDITORIAL["template_cooldown"], history_counts,
+    )
     graphics.update({i: kind for i, (kind, _) in extras.items()})
 
     total_speech = sum(duration(voice_path(i)) for i in indexes)
@@ -461,7 +472,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
         raise ValueError(f"Длительность озвучки {total_speech:.0f} с не попадает в 15–25 минут")
 
     def clip_path(index):
-        return output / f"editorial-clip-{index:03d}.mp4"
+        return output / f"semantic-clip-{index:03d}.mp4"
 
     def make_clip(index):
         clip = clip_path(index)
@@ -473,7 +484,7 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
             visual = parent / (item.get("video") or item["image"])
             moving = "video" in item
             try:
-                render_clip(visual, voice_path(index), clip, moving=moving, tempo=tempo, index=index)
+                render_clip(visual, voice_path(index), clip, moving=moving, tempo=tempo, index=index, photo=not moving)
                 return
             except subprocess.SubprocessError as exc:
                 marker = output / f"material-{index:03d}.retry"
@@ -481,13 +492,13 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
                     marker.touch()
                     raise
                 log.warning("Материал %d заменён после повторной ошибки: %s", index, exc)
-        visual = output / f"illustration-{index:03d}.jpg"
+        visual = output / f"wide-illustration-{index:03d}.jpg"
         cue = None
         if style == "distance" or index in extras or index in revised_lines or not visual.exists():
             visual = output / f"graphic-{index:03d}.jpg"
             cue = output / f"graphic-cue-{index:03d}.png"
-            create_graphic(shots[index], index, visual, cue, style=style or "evidence")
-        render_clip(visual, voice_path(index), clip, moving=False, tempo=tempo, index=index, cue=cue, minimum_length=12 if style == "outro" else 0)
+            create_graphic(shots[index], index, visual, cue, style="excerpt" if style == "source" else style)
+        render_clip(visual, voice_path(index), clip, moving=False, tempo=tempo, index=index, cue=cue, minimum_length=12 if style == "outro" else 0, photo=cue is None)
 
     retry_missing(indexes, make_clip, stop)
     intro = render_silent_intro(output)
@@ -502,8 +513,8 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
     review = []
     for index in edit_order:
         distances, years = visual_facts(shots[index]["text"])
-        if distances and graphics.get(index) != "distance":
-            raise ValueError(f"Сцена {index}: шкала расстояния должна сохранять единицы")
+        if distances and graphics.get(index) == "timeline":
+            raise ValueError(f"Сцена {index}: расстояние нельзя показывать на шкале времени")
         review.append({"index": index, "start_seconds": round(timestamp, 2),
                        "graphic": graphics.get(index), "caption": shots[index]["caption"],
                        "measurements": distances, "years": years})
@@ -520,6 +531,12 @@ def render(output: Path, stop: dt.datetime, materials: Path | None = None, *, da
     if not 900 <= video_seconds <= 1500:
         raise ValueError("Финальный файл должен длиться 15–25 минут")
     music_title = mix_music(video, day, duration(intro), video_seconds)
+    if revision:
+        sample = output / "sample-clips.txt"
+        sample.write_text("".join(f"file '{path.name}'\n" for path in (intro, *(clip_path(i) for i in edit_order[:7]))))
+        preview_video = output / "sample.mp4"
+        ffmpeg("-f", "concat", "-safe", "1", "-i", str(sample), "-c", "copy", "-movflags", "+faststart", str(preview_video))
+        mix_music(preview_video, day, duration(intro), duration(preview_video))
     preview = next((output / item["image"] for item in archive), None) or output / "preview-frame.jpg"
     if not preview.exists():
         ffmpeg("-ss", "5", "-i", str(video), "-frames:v", "1", str(preview))
