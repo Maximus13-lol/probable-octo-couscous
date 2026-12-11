@@ -1,5 +1,39 @@
 {
   "topic": "Phaistos Disc",
-  "state": "pending",
-  "run_id": "48684720644"
+  "state": "uploaded",
+  "run_id": "48684720644",
+  "video_id": "qV4NrMbFD2I",
+  "url": "https://www.youtube.com/watch?v=qV4NrMbFD2I",
+  "title": "Ночные дела: Фестский диск",
+  "uploaded_at": "2026-12-11T01:32:32.214492+00:00",
+  "privacy": "private",
+  "upload_status": "uploaded",
+  "paid_promotion_flag": false,
+  "publish_at": "2026-12-11T14:45:00Z",
+  "graphic_counts": {
+    "document": 23,
+    "evidence": 23,
+    "chapter": 22,
+    "navigation": 3,
+    "timeline": 12,
+    "outro": 1
+  },
+  "media_sources": [
+    "https://commons.wikimedia.org/wiki/File:Diskos_von_Phaistos_07.jpg"
+  ],
+  "media_hashes": [
+    "19434aae22ded4973adabe21ddf1eb96412d7ba85e589dfda75a40473b3a4489",
+    "2ffdd870463e3e1ac1ef5fe9824e5ffdd857c0aef9184064f09a01c0f3b89e60",
+    "319f1ee13b7c91994ea26dd31ef0048807428fd9ec31ac56a5e3d6c55ec4a249",
+    "33f5034a12e3308140e852293594d0112ae7e05ec505ef0c3722f1add3810723",
+    "3492aabbb7116e2641bd0c513bb6fe78daffdd01338cf941241e449cb13b5a2d",
+    "6284952c555bd431f15b98519abdecc9ecdc080ead6d8edafa0c643b908c0a40",
+    "8255bae8f66c1b051b1d0eca37be942d98ff684b5647037fe13ef65dd5d55be8",
+    "d319f3a26f2f774d27d38315e60ddd2aac233d182bc8cbeac0274639e3576bc0",
+    "dfb99793465221679e7810c73b5146160d546ba54d7a33e9e50e7681d8b66f15",
+    "e1978a27668b01dcc0f115f127a04a004bf57afff54ce55c291fc436b5b88d27",
+    "e4eaaf769d49110db8de8e079e658943d27c9dbeb880545f32adda391912433a",
+    "e9b46e226bd2974438482f478a7cd96e988b3f0e9e48b1ad7c6d9fb01d4022e6",
+    "f4e7dd0f3b6878fd8cac9b22208dcbb822684c6b104a862503afb05b75b836d2"
+  ]
 }
