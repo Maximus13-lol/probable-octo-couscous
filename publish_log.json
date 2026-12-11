@@ -1581,5 +1581,25 @@
     "manual": false,
     "publish_at": "2026-12-11T06:15:00Z",
     "slot_date": "2026-12-11"
+  },
+  {
+    "date": "2026-12-11",
+    "run_id": "20261210_232335",
+    "video_id": "RKrYSFJwRa4",
+    "url": "https://youtube.com/shorts/RKrYSFJwRa4",
+    "title": "Дело №41: Скрытый коридор пирамиды Хеопса #Shorts",
+    "topic": "Тайна пирамиды Хеопса: скрытый коридор, обнаруженный космическими лучами",
+    "source": "google_trends",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": 41,
+    "question": "Как вы думаете, что может находиться в конце этого секретного коридора?",
+    "manual": false,
+    "publish_at": "2026-12-11T15:25:00Z",
+    "slot_date": "2026-12-11"
   }
 ]
