@@ -79,7 +79,7 @@ def _download(prompt: str, seed: int, *, size: tuple[int, int] = (VIDEO_W, VIDEO
     if token and not _GEN_OFF:
         try:
             return _download_gen(prompt, seed, token, size)
-        except Exception as exc:  # noqa: BLE001
+        except (requests.RequestException, OSError, ImageError, ValueError) as exc:
             log.warning("Pollinations (ключ) не дал картинку (%s) — переключаю генератор", str(exc)[:120])
     if size == (VIDEO_W, VIDEO_H) and env("ZIMAGE_FALLBACK") == "true":
         try:
