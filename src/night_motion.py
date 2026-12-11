@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import textwrap
 import random
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from .long_preview import FONT_PATH, SIZE, remove_stress
 from .night_edit import visual_facts
+from .night_visuals import depict_subject
 
 PALETTES = (
     ("#11242b", "#253d43", "#f0bf72", "#92cec0"),
@@ -17,7 +19,7 @@ PALETTES = (
 )
 
 
-def motion_filter(seconds: float, index: int, *, fill: bool = True) -> str:
+def motion_filter(seconds: float, index: int, *, fill: bool = True, framed_photo: bool = False) -> str:
     """Slow camera move on a supersampled plate to avoid pixel jumps."""
     frames = max(1, math.ceil(seconds * 25))
     if fill:
@@ -26,8 +28,9 @@ def motion_filter(seconds: float, index: int, *, fill: bool = True) -> str:
         geometry = "scale=2560:1440:force_original_aspect_ratio=decrease,pad=2560:1440:(ow-iw)/2:(oh-ih)/2"
     progress = f"min(on/{frames},1)"
     start, end = (0.32, 0.62) if index % 2 else (0.64, 0.35)
+    zoom = "1+0.045" if framed_photo else "1.015+0.08"
     return (
-        f"{geometry},zoompan=z='1.015+0.08*({progress})':"
+        f"{geometry},zoompan=z='{zoom}*({progress})':"
         f"x='(iw-iw/zoom)*({start}+({end-start})*{progress})':"
         f"y='(ih-ih/zoom)*0.46':d={frames}:s=1280x720:fps=25,setsar=1"
     )
@@ -77,18 +80,6 @@ def create_graphic(shot: dict, index: int, background: Path, cue: Path, *, style
         x = rng.choice((395, 519, 725, 849))
         y = rng.randrange(241, 349)
         label.rounded_rectangle((x-47, y-31, x+105, y+56), radius=12, fill=(0, 0, 0, 36), outline=accent, width=5)
-    elif style == "navigation":
-        # A stylised navigation graphic. No inferred coordinates or named locations.
-        for ring in range(4):
-            inset = 24 * ring
-            draw.ellipse((325+inset, 103+inset, 955-inset, 493-inset), outline=ink if ring == 0 else panel, width=3)
-        draw.line((640, 129, 640, 466), fill=ink, width=2)
-        draw.line((357, 298, 925, 298), fill=ink, width=2)
-        for j in range(12):
-            angle = j * math.pi / 6
-            x, y = 640 + 220*math.cos(angle), 298 + 144*math.sin(angle)
-            draw.ellipse((x-4, y-4, x+4, y+4), fill=ink)
-        label.polygon(((640, 166), (592, 336), (640, 305), (690, 336)), fill=accent)
     elif style in {"chapter", "outro"}:
         draw.rounded_rectangle((85, 100, 1195, 550), radius=30, fill=panel, outline=ink, width=2)
         draw.line((151, 174, 151, 473), fill=accent, width=7)
@@ -103,18 +94,17 @@ def create_graphic(shot: dict, index: int, background: Path, cue: Path, *, style
             for n in range(3):
                 x = 706 + n * 127
                 label.rounded_rectangle((x, 249, x+85, 357), radius=12, outline=accent, width=4)
+    elif style == "excerpt":
+        # The actual line is visibly an editorial excerpt, not a fictional document.
+        draw.rounded_rectangle((119, 106, 1161, 493), radius=13, fill=panel)
+        draw.rectangle((119, 106, 128, 493), fill=accent)
+        excerpt = remove_stress(" ".join(shot["text"].split()[:16]))
+        if len(shot["text"].split()) > 16:
+            excerpt = excerpt.rstrip(" ,;:.—") + "…"
+        label.multiline_text((179, 266), "\n".join(textwrap.wrap(excerpt, width=40)),
+                             fill=ink, font=ImageFont.truetype(str(FONT_PATH), 37), anchor="lm", spacing=16)
     else:
-        # Abstract evidence graphic. It does not imply geographical or causal relationships.
-        x = rng.randint(458, 518)
-        y = rng.randint(203, 255)
-        draw.rounded_rectangle((x-190, y-65, x+480, y+248), radius=28, fill=panel, outline=ink, width=3)
-        for j in range(4):
-            left = x + rng.randint(-145, -87)
-            width = rng.randint(190, 355)
-            draw.rounded_rectangle((left, y+j*41, left+width, y+j*41+12), radius=5, fill=ink)
-        cx, cy = x+325, y+85
-        label.ellipse((cx-76, cy-76, cx+76, cy+76), outline=accent, width=10)
-        label.line((cx+54, cy+54, cx+132, cy+132), fill=accent, width=17)
+        depict_subject(draw, style, panel, accent, ink)
 
     for size in (48, 41, 34, 28):
         font = ImageFont.truetype(str(FONT_PATH), size)

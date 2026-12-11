@@ -37,9 +37,9 @@ def _as_image(r: requests.Response) -> Image.Image:
 
 
 @retry(tries=3, base_delay=5, max_delay=60, exceptions=(requests.RequestException, ImageError), label="pollinations-gen")
-def _download_gen(prompt: str, seed: int, token: str) -> Image.Image:
+def _download_gen(prompt: str, seed: int, token: str, size: tuple[int, int]) -> Image.Image:
     global _GEN_OFF  # noqa: PLW0603
-    params = {"model": env("POLLINATIONS_KEY_MODEL", "zimage"), "width": VIDEO_W, "height": VIDEO_H,
+    params = {"model": env("POLLINATIONS_KEY_MODEL", "zimage"), "width": size[0], "height": size[1],
               "seed": seed, "nologo": "true", "enhance": "false", "safe": "true"}
     r = requests.get(GEN + urllib.parse.quote(prompt, safe=""), params=params, timeout=180,
                      headers={"Authorization": f"Bearer {token}", "User-Agent": "shorts-pipeline/1.0"})
@@ -74,25 +74,25 @@ def _download_zimage(prompt: str, seed: int) -> Image.Image:
             return image.convert("RGB")
 
 
-def _download(prompt: str, seed: int) -> Image.Image:
+def _download(prompt: str, seed: int, *, size: tuple[int, int] = (VIDEO_W, VIDEO_H)) -> Image.Image:
     token = env("POLLINATIONS_TOKEN")
     if token and not _GEN_OFF:
         try:
-            return _download_gen(prompt, seed, token)
+            return _download_gen(prompt, seed, token, size)
         except Exception as exc:  # noqa: BLE001
             log.warning("Pollinations (ключ) не дал картинку (%s) — переключаю генератор", str(exc)[:120])
-    if env("ZIMAGE_FALLBACK") == "true":
+    if size == (VIDEO_W, VIDEO_H) and env("ZIMAGE_FALLBACK") == "true":
         try:
             return _download_zimage(prompt, seed)
         except (OSError, subprocess.SubprocessError, ImageError) as exc:
             log.warning("Резерв Z-Image недоступен (%s) — пробую анонимный Pollinations", exc)
-    return _download_legacy(prompt, seed)
+    return _download_legacy(prompt, seed, size)
 
 
 @retry(tries=5, base_delay=5, max_delay=90, exceptions=(requests.RequestException, ImageError), label="pollinations")
-def _download_legacy(prompt: str, seed: int) -> Image.Image:
+def _download_legacy(prompt: str, seed: int, size: tuple[int, int]) -> Image.Image:
     params = {
-        "width": VIDEO_W, "height": VIDEO_H, "seed": seed, "model": style.MODEL,
+        "width": size[0], "height": size[1], "seed": seed, "model": style.MODEL,
         "nologo": "true", "enhance": "false", "safe": "true", "referrer": "shorts-pipeline",
     }
     headers = {"User-Agent": "shorts-pipeline/1.0"}
