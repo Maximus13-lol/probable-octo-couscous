@@ -1621,5 +1621,25 @@
     "manual": false,
     "publish_at": "2026-12-12T05:25:00Z",
     "slot_date": "2026-12-12"
+  },
+  {
+    "date": "2026-12-12",
+    "run_id": "20261211_231202",
+    "video_id": "F_zChhrYh34",
+    "url": "https://youtube.com/shorts/F_zChhrYh34",
+    "title": "Дело №42: Тайна закопанного Феррари в Лос-Анджелесе #Shorts",
+    "topic": "Тайна закопанного Феррари: как новый спорткар оказался под землей в Лос-Анджелесе",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 42,
+    "question": "А как бы вы поступили, если бы нашли закопанный суперкар в своём саду?",
+    "manual": false,
+    "publish_at": "2026-12-12T15:25:00Z",
+    "slot_date": "2026-12-12"
   }
 ]
