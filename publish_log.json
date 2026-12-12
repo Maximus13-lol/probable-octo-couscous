@@ -1641,5 +1641,25 @@
     "manual": false,
     "publish_at": "2026-12-12T15:25:00Z",
     "slot_date": "2026-12-12"
+  },
+  {
+    "date": "2026-12-12",
+    "run_id": "20261212_193119",
+    "video_id": "VRlHHN71mTw",
+    "url": "https://youtube.com/shorts/VRlHHN71mTw",
+    "title": "Правда или миф: Тайна хрустальных черепов майя #Shorts",
+    "topic": "Хрустальные черепа были созданы древней цивилизацией майя с помощью утраченных технологий",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "Как вы думаете, зачем мастера девятнадцатого века создавали эти артефакты?",
+    "manual": false,
+    "publish_at": "2026-12-13T06:10:00Z",
+    "slot_date": "2026-12-13"
   }
 ]
