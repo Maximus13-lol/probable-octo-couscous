@@ -1601,5 +1601,25 @@
     "manual": false,
     "publish_at": "2026-12-11T15:25:00Z",
     "slot_date": "2026-12-11"
+  },
+  {
+    "date": "2026-12-12",
+    "run_id": "20261211_231148",
+    "video_id": "051eDIqe1-o",
+    "url": "https://youtube.com/shorts/051eDIqe1-o",
+    "title": "12 декабря: Тайны Фонгня-Кебанг: джунгли под землёй #Shorts",
+    "topic": "Тайны пещерной системы Фонгня-Кебанг: как под землей возникли реки и джунгли",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 12 ДЕКАБРЯ",
+    "case": null,
+    "question": "Хотели бы вы побывать в настоящих подземных джунглях?",
+    "manual": false,
+    "publish_at": "2026-12-12T05:25:00Z",
+    "slot_date": "2026-12-12"
   }
 ]
