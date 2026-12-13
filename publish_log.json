@@ -1661,5 +1661,25 @@
     "manual": false,
     "publish_at": "2026-12-13T06:10:00Z",
     "slot_date": "2026-12-13"
+  },
+  {
+    "date": "2026-12-13",
+    "run_id": "20261212_235319",
+    "video_id": "5fy3lBvENVw",
+    "url": "https://youtube.com/shorts/5fy3lBvENVw",
+    "title": "Дело №43: Тайна криков из Кольской сверхглубокой скважины #Shorts",
+    "topic": "Легенда о «криках из ада» в Кольской сверхглубокой скважине",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 43,
+    "question": "А вы когда-нибудь верили в легенду о звуках из преисподней?",
+    "manual": false,
+    "publish_at": "2026-12-13T15:25:00Z",
+    "slot_date": "2026-12-13"
   }
 ]
