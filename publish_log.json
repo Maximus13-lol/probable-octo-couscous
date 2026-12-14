@@ -1681,5 +1681,25 @@
     "manual": false,
     "publish_at": "2026-12-13T15:25:00Z",
     "slot_date": "2026-12-13"
+  },
+  {
+    "date": "2026-12-13",
+    "run_id": "20261213_231601",
+    "video_id": "8QmNE4PSVrc",
+    "url": "https://youtube.com/shorts/8QmNE4PSVrc",
+    "title": "14 декабря: Тайна триумфа Руаля Амундсена #Shorts",
+    "topic": "Как Руаль Амундсен первым достиг Южного полюса",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 14 ДЕКАБРЯ",
+    "case": null,
+    "question": "Как вы считаете, правильно ли поступил Амундсен, изменив маршрут втайне от экипажа?",
+    "manual": false,
+    "publish_at": "2026-12-14T06:25:00Z",
+    "slot_date": "2026-12-14"
   }
 ]
