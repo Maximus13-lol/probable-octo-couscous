@@ -1741,5 +1741,25 @@
     "manual": false,
     "publish_at": "2026-12-15T05:35:00Z",
     "slot_date": "2026-12-15"
+  },
+  {
+    "date": "2026-12-15",
+    "run_id": "20261214_230841",
+    "video_id": "ai4ytMMXo18",
+    "url": "https://youtube.com/shorts/ai4ytMMXo18",
+    "title": "Дело №45: Секретная миссия: зачем искали Титаник? #Shorts",
+    "topic": "Засекреченная миссия ВМС США: как поиски атомных подлодок привели к обнаружению «Титаника»",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 45,
+    "question": "Знали ли вы, что Титаник нашли случайно во время секретной военной операции?",
+    "manual": false,
+    "publish_at": "2026-12-15T15:25:00Z",
+    "slot_date": "2026-12-15"
   }
 ]
