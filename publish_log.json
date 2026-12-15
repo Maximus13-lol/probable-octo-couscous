@@ -1761,5 +1761,25 @@
     "manual": false,
     "publish_at": "2026-12-15T15:25:00Z",
     "slot_date": "2026-12-15"
+  },
+  {
+    "date": "2026-12-15",
+    "run_id": "20261215_231620",
+    "video_id": "JlkcEaWtMAU",
+    "url": "https://youtube.com/shorts/JlkcEaWtMAU",
+    "title": "16 декабря: Когда извергался вулкан Фудзи? #Shorts",
+    "topic": "Самое недавнее извержение вулкана Фудзи в 1707 году",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 16 ДЕКАБРЯ",
+    "case": null,
+    "question": "Как вы думаете, сможет ли этот вулкан снова проснуться в ближайшем будущем?",
+    "manual": false,
+    "publish_at": "2026-12-16T05:25:00Z",
+    "slot_date": "2026-12-16"
   }
 ]
