@@ -1801,5 +1801,25 @@
     "manual": false,
     "publish_at": "2026-12-16T15:25:00Z",
     "slot_date": "2026-12-16"
+  },
+  {
+    "date": "2026-12-16",
+    "run_id": "20261216_201615",
+    "video_id": "vr2tcPNo0_4",
+    "url": "https://youtube.com/shorts/vr2tcPNo0_4",
+    "title": "Правда или миф: Проклятие алмаза Хоуп: правда или миф? #Shorts",
+    "topic": "Алмаз «Хоуп» проклят и приносит неминуемую гибель каждому своему владельцу",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "Верите ли вы, что драгоценные камни способны влиять на судьбу человека?",
+    "manual": false,
+    "publish_at": "2026-12-17T05:00:00Z",
+    "slot_date": "2026-12-17"
   }
 ]
