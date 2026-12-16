@@ -1781,5 +1781,25 @@
     "manual": false,
     "publish_at": "2026-12-16T05:25:00Z",
     "slot_date": "2026-12-16"
+  },
+  {
+    "date": "2026-12-16",
+    "run_id": "20261215_231621",
+    "video_id": "ZfZPjEwK28w",
+    "url": "https://youtube.com/shorts/ZfZPjEwK28w",
+    "title": "Дело №46: Тайна снеговика в Сталкрафте #Shorts",
+    "topic": "Загадка снеговика в игре Stalcraft",
+    "source": "google_trends",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": 46,
+    "question": "А вы смогли найти этот тайник во время зимнего ивента?",
+    "manual": false,
+    "publish_at": "2026-12-16T15:25:00Z",
+    "slot_date": "2026-12-16"
   }
 ]
