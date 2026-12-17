@@ -1861,5 +1861,25 @@
     "manual": false,
     "publish_at": "2026-12-18T06:15:00Z",
     "slot_date": "2026-12-18"
+  },
+  {
+    "date": "2026-12-17",
+    "run_id": "20261217_231701",
+    "video_id": "a8bOEco3Rfs",
+    "url": "https://youtube.com/shorts/a8bOEco3Rfs",
+    "title": "Дело №48: Тайна Цикады 3301: кто стоял за шифровкой? #Shorts",
+    "topic": "Загадка «Цикады 3301»: самая таинственная криптографическая игра в истории интернета",
+    "source": "google_trends",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 48,
+    "question": "Как думаете, кто создал этот тест: военные аналитики или тайный орден?",
+    "manual": false,
+    "publish_at": "2026-12-18T15:25:00Z",
+    "slot_date": "2026-12-18"
   }
 ]
