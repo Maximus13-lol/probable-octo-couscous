@@ -1821,5 +1821,25 @@
     "manual": false,
     "publish_at": "2026-12-17T05:00:00Z",
     "slot_date": "2026-12-17"
+  },
+  {
+    "date": "2026-12-17",
+    "run_id": "20261216_234918",
+    "video_id": "wVaSCmHKJX8",
+    "url": "https://youtube.com/shorts/wVaSCmHKJX8",
+    "title": "Дело №47: Спрятали корабль с золотом на дне? #Shorts",
+    "topic": "Как капитан замаскировал свой корабль с сокровищами стоимостью 12 миллионов долларов",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": 47,
+    "question": "Верите ли вы в реальность сокровищ на затонувших кораблях?",
+    "manual": false,
+    "publish_at": "2026-12-17T15:25:00Z",
+    "slot_date": "2026-12-17"
   }
 ]
