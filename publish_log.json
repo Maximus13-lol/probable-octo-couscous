@@ -1841,5 +1841,25 @@
     "manual": false,
     "publish_at": "2026-12-17T15:25:00Z",
     "slot_date": "2026-12-17"
+  },
+  {
+    "date": "2026-12-17",
+    "run_id": "20261217_171224",
+    "video_id": "0H_FLopqusw",
+    "url": "https://youtube.com/shorts/0H_FLopqusw",
+    "title": "18 декабря: Как астрономы путали две луны Сатурна? #Shorts",
+    "topic": "Открытие Эпиметея — спутника Сатурна",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 18 ДЕКАБРЯ",
+    "case": null,
+    "question": "Как вы думаете, столкнутся ли когда-нибудь эти две луны Сатурна?",
+    "manual": false,
+    "publish_at": "2026-12-18T06:15:00Z",
+    "slot_date": "2026-12-18"
   }
 ]
