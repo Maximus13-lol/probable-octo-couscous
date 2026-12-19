@@ -1881,5 +1881,25 @@
     "manual": false,
     "publish_at": "2026-12-18T15:25:00Z",
     "slot_date": "2026-12-18"
+  },
+  {
+    "date": "2026-12-19",
+    "run_id": "20261219_154934",
+    "video_id": "fvc3aZrRlbk",
+    "url": "https://youtube.com/shorts/fvc3aZrRlbk",
+    "title": "Дело №49: Тайна двух гробниц фараона Джосера #Shorts",
+    "topic": "Тайна двойной гробницы фараона Джосера в Саккаре",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 49,
+    "question": "Как вы думаете, где на самом деле был похоронен фараон Джосер?",
+    "manual": false,
+    "publish_at": "2026-12-19T16:25:00Z",
+    "slot_date": "2026-12-19"
   }
 ]
