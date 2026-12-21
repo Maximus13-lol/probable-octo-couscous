@@ -1961,5 +1961,25 @@
     "manual": false,
     "publish_at": "2026-12-22T05:25:00Z",
     "slot_date": "2026-12-22"
+  },
+  {
+    "date": "2026-12-21",
+    "run_id": "20261221_232527",
+    "video_id": "7erQ7KZ6-KU",
+    "url": "https://youtube.com/shorts/7erQ7KZ6-KU",
+    "title": "Дело №50: Правда ли, что динозавры живут среди нас? #Shorts",
+    "topic": "Правда ли, что динозавры не вымерли и до сих пор живут среди нас",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": 50,
+    "question": "Как вы думаете, какая птица больше всего похожа на тираннозавра?",
+    "manual": false,
+    "publish_at": "2026-12-22T15:25:00Z",
+    "slot_date": "2026-12-22"
   }
 ]
