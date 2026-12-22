@@ -1981,5 +1981,25 @@
     "manual": false,
     "publish_at": "2026-12-22T15:25:00Z",
     "slot_date": "2026-12-22"
+  },
+  {
+    "date": "2026-12-22",
+    "run_id": "20261222_175821",
+    "video_id": "_gvxkSDD7ec",
+    "url": "https://youtube.com/shorts/_gvxkSDD7ec",
+    "title": "Правда или миф: Инопланетный спутник на орбите Земли #Shorts",
+    "topic": "Инопланетный спутник «Чёрный рыцарь» вращается на орбите Земли уже 13 000 лет",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "А вы верите в существование инопланетных технологий на орбите нашей планеты?",
+    "manual": false,
+    "publish_at": "2026-12-23T05:40:00Z",
+    "slot_date": "2026-12-23"
   }
 ]
