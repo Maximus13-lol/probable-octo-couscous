@@ -2021,5 +2021,25 @@
     "manual": false,
     "publish_at": "2026-12-23T15:25:00Z",
     "slot_date": "2026-12-23"
+  },
+  {
+    "date": "2026-12-23",
+    "run_id": "20261223_175131",
+    "video_id": "bO39Wltq-UE",
+    "url": "https://youtube.com/shorts/bO39Wltq-UE",
+    "title": "24 декабря: Куда пропали пять детей Соддер? #Shorts",
+    "topic": "Таинственное исчезновение детей Соддер в рождественскую ночь",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 24 ДЕКАБРЯ",
+    "case": null,
+    "question": "Как вы думаете, удалось ли детям спастись?",
+    "manual": false,
+    "publish_at": "2026-12-24T05:50:00Z",
+    "slot_date": "2026-12-24"
   }
 ]
