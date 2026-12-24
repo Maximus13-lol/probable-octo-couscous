@@ -2061,5 +2061,25 @@
     "manual": false,
     "publish_at": "2026-12-24T15:25:00Z",
     "slot_date": "2026-12-24"
+  },
+  {
+    "date": "2026-12-24",
+    "run_id": "20261224_173957",
+    "video_id": "6Ol5nDfFk_s",
+    "url": "https://youtube.com/shorts/6Ol5nDfFk_s",
+    "title": "Правда или миф: Секретный проект Америки: экстрасенсы в разведке #Shorts",
+    "topic": "Проект «Звёздные врата»: спецслужбы США официально исследовали экстрасенсорный шпионаж",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "Верите ли вы, что спецслужбы до сих пор тайно используют экстрасенсов?",
+    "manual": false,
+    "publish_at": "2026-12-25T06:10:00Z",
+    "slot_date": "2026-12-25"
   }
 ]
