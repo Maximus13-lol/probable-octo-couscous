@@ -2081,5 +2081,25 @@
     "manual": false,
     "publish_at": "2026-12-25T06:10:00Z",
     "slot_date": "2026-12-25"
+  },
+  {
+    "date": "2026-12-25",
+    "run_id": "20261224_232730",
+    "video_id": "pbVmpx-WML0",
+    "url": "https://youtube.com/shorts/pbVmpx-WML0",
+    "title": "Дело №53: Тайна рукописи Анна-детективъ #Shorts",
+    "topic": "Тайна пропавшей рукописи сериала «Анна-детективъ» и загадочные исторические аналогии",
+    "source": "google_trends",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": 53,
+    "question": "Как вы думаете, какие еще тайны скрывают старые архивы?",
+    "manual": false,
+    "publish_at": "2026-12-25T15:25:00Z",
+    "slot_date": "2026-12-25"
   }
 ]
