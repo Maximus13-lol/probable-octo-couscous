@@ -2101,5 +2101,25 @@
     "manual": false,
     "publish_at": "2026-12-25T15:25:00Z",
     "slot_date": "2026-12-25"
+  },
+  {
+    "date": "2026-12-25",
+    "run_id": "20261225_173840",
+    "video_id": "-3rVpxstReE",
+    "url": "https://youtube.com/shorts/-3rVpxstReE",
+    "title": "26 декабря: Британский Розуэлл: что напугало военных? #Shorts",
+    "topic": "Инцидент в Рэндлешемском лесу: британский Розуэлл",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 26 ДЕКАБРЯ",
+    "case": null,
+    "question": "Как вы думаете, что на самом деле видели военные в лесу?",
+    "manual": false,
+    "publish_at": "2026-12-26T05:10:00Z",
+    "slot_date": "2026-12-26"
   }
 ]
