@@ -2121,5 +2121,25 @@
     "manual": false,
     "publish_at": "2026-12-26T05:10:00Z",
     "slot_date": "2026-12-26"
+  },
+  {
+    "date": "2026-12-26",
+    "run_id": "20261225_235253",
+    "video_id": "AVFdIiU1ygc",
+    "url": "https://youtube.com/shorts/AVFdIiU1ygc",
+    "title": "Дело №54: Великий аттрактор: невидимый монстр космоса #Shorts",
+    "topic": "Великий аттрактор: какая колоссальная аномалия притягивает к себе нашу галактику",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 54,
+    "question": "Как вы думаете, сможет ли человечество когда-нибудь разгадать тайну этой космической аномалии?",
+    "manual": false,
+    "publish_at": "2026-12-26T15:25:00Z",
+    "slot_date": "2026-12-26"
   }
 ]
