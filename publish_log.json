@@ -2141,5 +2141,25 @@
     "manual": false,
     "publish_at": "2026-12-26T15:25:00Z",
     "slot_date": "2026-12-26"
+  },
+  {
+    "date": "2026-12-26",
+    "run_id": "20261226_204725",
+    "video_id": "YkzS7v-sBeQ",
+    "url": "https://youtube.com/shorts/YkzS7v-sBeQ",
+    "title": "Правда или миф: Библия дьявола: создана за одну ночь? #Shorts",
+    "topic": "Гигантский средневековый манускрипт «Кодекс Гигас» был создан за одну ночь монахом-затворником",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "Сколько времени вы бы потратили на переписывание такой книги вручную?",
+    "manual": false,
+    "publish_at": "2026-12-27T06:30:00Z",
+    "slot_date": "2026-12-27"
   }
 ]
