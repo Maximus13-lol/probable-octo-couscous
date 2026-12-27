@@ -2181,5 +2181,25 @@
     "manual": false,
     "publish_at": "2026-12-27T15:25:00Z",
     "slot_date": "2026-12-27"
+  },
+  {
+    "date": "2026-12-27",
+    "run_id": "20261227_172214",
+    "video_id": "8rfLlXZ1wX0",
+    "url": "https://youtube.com/shorts/8rfLlXZ1wX0",
+    "title": "28 декабря: Исчезновение самолета у Майами #Shorts",
+    "topic": "Таинственное исчезновение транспортного самолета Douglas DC-3 над Майами в 1948 году",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 28 ДЕКАБРЯ",
+    "case": null,
+    "question": "Как вы думаете, что могло стать причиной исчезновения лайнера?",
+    "manual": false,
+    "publish_at": "2026-12-28T05:20:00Z",
+    "slot_date": "2026-12-28"
   }
 ]
