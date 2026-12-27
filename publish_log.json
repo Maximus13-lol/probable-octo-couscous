@@ -2161,5 +2161,25 @@
     "manual": false,
     "publish_at": "2026-12-27T06:30:00Z",
     "slot_date": "2026-12-27"
+  },
+  {
+    "date": "2026-12-27",
+    "run_id": "20261226_235029",
+    "video_id": "mH-I3tTOVeM",
+    "url": "https://youtube.com/shorts/mH-I3tTOVeM",
+    "title": "Дело №55: Тайна старой стиральной машины #Shorts",
+    "topic": "Загадка про старую стиральную машину и её неожиданный механизм",
+    "source": "google_trends",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 55,
+    "question": "Как вы думаете, зачем кому-то понадобилось прятать военную радиостанцию в бытовой технике?",
+    "manual": false,
+    "publish_at": "2026-12-27T15:25:00Z",
+    "slot_date": "2026-12-27"
   }
 ]
