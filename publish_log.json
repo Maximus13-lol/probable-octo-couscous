@@ -2201,5 +2201,25 @@
     "manual": false,
     "publish_at": "2026-12-28T05:20:00Z",
     "slot_date": "2026-12-28"
+  },
+  {
+    "date": "2026-12-28",
+    "run_id": "20261227_235527",
+    "video_id": "gqYJRrebnf0",
+    "url": "https://youtube.com/shorts/gqYJRrebnf0",
+    "title": "Дело №56: Тайна кратера Чиксулуб и гибель динозавров #Shorts",
+    "topic": "Почему вымерли нептичьи динозавры и что обнаружили в кратере Чиксулуб",
+    "source": "evergreen",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": 56,
+    "question": "Как вы думаете, смогли бы млекопитающие выжить, если бы астероид пролетел мимо?",
+    "manual": false,
+    "publish_at": "2026-12-28T15:25:00Z",
+    "slot_date": "2026-12-28"
   }
 ]
