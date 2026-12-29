@@ -361,7 +361,7 @@ def _retention_hint() -> str:
 
 def choose_with_gemini(cands: list[dict], used: list[dict], *, news_only: bool = False, viral: bool = False) -> dict:
     cands = cands[:12]
-    criteria = {"hook": 3, "evidence": 3, "visuals": 2, "channel_fit": 2}
+    criteria = {"hook": 4, "evidence": 3, "visuals": 3, "channel_fit": 2}
     popularity_bonus = [round(20 * c.get("score", 0)) if viral else 0 for c in cands]
     lines = []
     for i, c in enumerate(cands):
@@ -384,8 +384,11 @@ def choose_with_gemini(cands: list[dict], used: list[dict], *, news_only: bool =
 Оцени каждого кандидата от 0 до 5 по четырём признакам: hook — конкретный вопрос
 с ответом в финале, evidence — возможность проверить историю по источникам,
 visuals — наличие осмысленного визуального ряда, channel_fit — интерес для аудитории канала.
+Дай высокий балл hook только за конкретное противоречие или улику, которую можно назвать сразу.
+Для высокого visuals нужны разные действия, предметы или места, показывающие развитие истории.
+Учти, что интерес к теме сам по себе ничего не говорит о силе выбранного угла.
 Не утверждай, что источник или архивный кадр проверен, если это следует только из заголовка.
-Выбери подходящую тему с максимальной взвешенной оценкой: 3*hook + 3*evidence + 2*visuals + 2*channel_fit.
+Выбери подходящую тему с максимальной взвешенной оценкой: 4*hook + 3*evidence + 3*visuals + 2*channel_fit.
 Для неподходящих тем дай eligible=false и кратко объясни причину.
 {news_rule}
 {viral_rule}
@@ -427,7 +430,7 @@ visuals — наличие осмысленного визуального ря�
             return f"тема «{obj['topic']}» уже использовалась"
         return None
 
-    return gemini.generate_json(prompt, temperature=0.7, validate=validate)
+    return gemini.generate_json(prompt, temperature=0.55, validate=validate)
 
 
 def news_slot() -> dt.date | None:
