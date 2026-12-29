@@ -2221,5 +2221,25 @@
     "manual": false,
     "publish_at": "2026-12-28T15:25:00Z",
     "slot_date": "2026-12-28"
+  },
+  {
+    "date": "2026-12-29",
+    "run_id": "20261229_085944",
+    "video_id": "SbkUcPhTn8w",
+    "url": "https://youtube.com/shorts/SbkUcPhTn8w",
+    "title": "Дело №57: Что падает с неба во время гроз? #Shorts",
+    "topic": "Загадочное природное явление образования желеобразной субстанции на земле",
+    "source": "google_trends",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 57,
+    "question": "Как вы думаете, какие еще необычные осадки могут выпадать в природе?",
+    "manual": false,
+    "publish_at": "2026-12-29T15:25:00Z",
+    "slot_date": "2026-12-29"
   }
 ]
