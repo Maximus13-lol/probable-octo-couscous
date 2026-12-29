@@ -2241,5 +2241,25 @@
     "manual": false,
     "publish_at": "2026-12-29T15:25:00Z",
     "slot_date": "2026-12-29"
+  },
+  {
+    "date": "2026-12-29",
+    "run_id": "20261229_184410",
+    "video_id": "Dle5AvZTuSI",
+    "url": "https://youtube.com/shorts/Dle5AvZTuSI",
+    "title": "30 декабря: Тайна гибели Распутина: почему его не брал яд #Shorts",
+    "topic": "Загадочное и неудачное убийство Григория Распутина",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 30 ДЕКАБРЯ",
+    "case": null,
+    "question": "Как вы считаете, почему Распутин оказался настолько живучим?",
+    "manual": false,
+    "publish_at": "2026-12-30T06:20:00Z",
+    "slot_date": "2026-12-30"
   }
 ]
