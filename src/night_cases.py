@@ -169,7 +169,10 @@ def uploaded_shorts(entries: list[dict], day: dt.date) -> bool:
         if e.get("slot_date") == day.isoformat() and e.get("video_id")
         and e.get("publish_at") and not e.get("deleted")
     }
-    return {"08:00-09:30", "18:00-19:30"} <= confirmed_slots
+    from .schedule_guard import cfg, slots_for
+
+    expected = set(slots_for(day, cfg()))
+    return bool(expected) and expected <= confirmed_slots
 
 
 def unique_materials(materials: list[dict], folder: Path) -> list[dict]:
