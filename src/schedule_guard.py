@@ -30,7 +30,9 @@ def slots_for(day: dt.date, c: dict) -> list[str]:
     for ph in c["phases"]:
         until = ph.get("until")
         if until is None or day <= dt.date.fromisoformat(until):
-            return list(ph["slots"])
+            weekdays = c.get("slot_weekdays", {})
+            return [slot for slot in ph["slots"]
+                    if slot not in weekdays or day.isoweekday() in weekdays[slot]]
     return []
 
 
