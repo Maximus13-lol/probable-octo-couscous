@@ -2261,5 +2261,25 @@
     "manual": false,
     "publish_at": "2026-12-30T06:20:00Z",
     "slot_date": "2026-12-30"
+  },
+  {
+    "date": "2026-12-30",
+    "run_id": "20261229_234932",
+    "video_id": "VvxSG0J77ck",
+    "url": "https://youtube.com/shorts/VvxSG0J77ck",
+    "title": "Дело №58: Тайна гибели Виктора Цоя #Shorts",
+    "topic": "Виктор Цой: последние часы жизни и загадка роковой аварии",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": 58,
+    "question": "Как вы думаете, можно ли было предотвратить эту трагедию?",
+    "manual": false,
+    "publish_at": "2026-12-30T15:25:00Z",
+    "slot_date": "2026-12-30"
   }
 ]
