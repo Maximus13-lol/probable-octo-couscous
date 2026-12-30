@@ -2301,5 +2301,25 @@
     "manual": false,
     "publish_at": "2026-12-31T05:50:00Z",
     "slot_date": "2026-12-31"
+  },
+  {
+    "date": "2026-12-30",
+    "run_id": "20261230_234340",
+    "video_id": "Ik6to1umoPI",
+    "url": "https://youtube.com/shorts/Ik6to1umoPI",
+    "title": "Дело №59: Тайна королевских браков Египта #Shorts",
+    "topic": "Тайны королевских браков Древнего Египта",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТРИ ВЕРСИИ",
+    "case": 59,
+    "question": "А вы знали о таких законах наследования?",
+    "manual": false,
+    "publish_at": "2026-12-31T15:25:00Z",
+    "slot_date": "2026-12-31"
   }
 ]
