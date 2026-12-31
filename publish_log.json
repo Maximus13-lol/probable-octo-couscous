@@ -2321,5 +2321,25 @@
     "manual": false,
     "publish_at": "2026-12-31T15:25:00Z",
     "slot_date": "2026-12-31"
+  },
+  {
+    "date": "2026-12-31",
+    "run_id": "20261231_183700",
+    "video_id": "m19NBOE1PyU",
+    "url": "https://youtube.com/shorts/m19NBOE1PyU",
+    "title": "1 января: Как одинокая волна-монстр изменила науку? #Shorts",
+    "topic": "Детектор волны Драупнера, подтвердивший существование волн-убийц",
+    "source": "onthisday",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ЭТОТ ДЕНЬ · 1 ЯНВАРЯ",
+    "case": null,
+    "question": "Как вы думаете, можно ли заранее предсказать появление волны-убийцы?",
+    "manual": false,
+    "publish_at": "2027-01-01T06:30:00Z",
+    "slot_date": "2027-01-01"
   }
 ]
