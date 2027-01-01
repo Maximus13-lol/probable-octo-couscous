@@ -2361,5 +2361,25 @@
     "manual": false,
     "publish_at": "2027-01-01T15:25:00Z",
     "slot_date": "2027-01-01"
+  },
+  {
+    "date": "2027-01-01",
+    "run_id": "20270101_185004",
+    "video_id": "kPkKfV6w0KQ",
+    "url": "https://youtube.com/shorts/kPkKfV6w0KQ",
+    "title": "Правда или миф: Затонувший диск на дне моря #Shorts",
+    "topic": "Аномалия Балтийского моря представляет собой затонувшее НЛО",
+    "source": "myth",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "08:00-09:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ПРАВДА ИЛИ МИФ",
+    "case": null,
+    "question": "Как вы думаете, что именно скрывает морское дно?",
+    "manual": false,
+    "publish_at": "2027-01-02T06:10:00Z",
+    "slot_date": "2027-01-02"
   }
 ]
