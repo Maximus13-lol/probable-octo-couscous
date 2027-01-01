@@ -2341,5 +2341,25 @@
     "manual": false,
     "publish_at": "2027-01-01T06:30:00Z",
     "slot_date": "2027-01-01"
+  },
+  {
+    "date": "2027-01-01",
+    "run_id": "20261231_232204",
+    "video_id": "kxuW4gDrTkY",
+    "url": "https://youtube.com/shorts/kxuW4gDrTkY",
+    "title": "Дело №60: Почему зонд на Венере прожил всего тридцать две минуты #Shorts",
+    "topic": "Зонд Венера-13 на поверхности планеты: выживание при экстремальной температуре",
+    "source": "youtube",
+    "privacy": "private",
+    "ad_campaign": null,
+    "slot": "18:00-19:30",
+    "cta_voice": null,
+    "thumbnail": "ok",
+    "rubric": "ТАЙНА",
+    "case": 60,
+    "question": "Как думаете, смогли бы современные аппараты продержаться на Венере дольше?",
+    "manual": false,
+    "publish_at": "2027-01-01T15:25:00Z",
+    "slot_date": "2027-01-01"
   }
 ]
